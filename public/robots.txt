@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /journey/
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /reset
+Disallow: /update-password
+
+Sitemap: https://future-me.vercel.app/sitemap.xml
