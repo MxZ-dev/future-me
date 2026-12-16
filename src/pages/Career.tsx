@@ -106,7 +106,7 @@ export default function Career() {
             <Link to="/careers" className="hover:text-ink">Careers</Link><ChevronRight size={14} aria-hidden />
             <Link to={`/careers/c/${cat.id}`} className="inline-flex items-center gap-1 hover:text-ink"><CatIcon size={14} aria-hidden /> {cat.name}</Link>
           </nav>
-          <h1 className="mt-g3 overflow-hidden pb-1"><motion.span initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ duration: 0.9, ease: EASE }} className="display block text-[clamp(2.6rem,7.5vw,6.2rem)]">{c.name}</motion.span></h1>
+          <h1 className="mt-g3 overflow-hidden pb-1"><motion.span initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ duration: 0.9, ease: EASE }} className="display block text-[clamp(1.6rem,8.2vw,6.2rem)] [overflow-wrap:anywhere]">{c.name}</motion.span></h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }} className="mt-g2 max-w-2xl font-display text-xl italic text-ink/85 sm:text-3xl">{c.tagline}</motion.p>
           <div className="mt-g4 flex flex-wrap items-center gap-g2">
             {missions[0] && <Link to={`/try/${missions[0].id}`} className="btn btn-accent shine-border rounded-full"><Swords size={18} aria-hidden /> Try it yourself · {missions[0].minutes} min</Link>}

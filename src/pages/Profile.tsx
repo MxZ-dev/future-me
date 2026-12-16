@@ -89,7 +89,7 @@ export default function Profile() {
           <div>
             <p className="eyebrow">Your profile · {fmt(attempt.createdAt)}</p>
             <p className="mt-g3 text-lg text-muted">You came out as</p>
-            <SplitReveal as="h1" text={res.archetype.name} className="display text-5xl sm:text-7xl" />
+            <SplitReveal as="h1" text={res.archetype.name} className="display text-[clamp(1.7rem,8.2vw,3rem)] [overflow-wrap:anywhere] sm:text-7xl" />
             <p className="mt-g3 max-w-xl text-lg text-ink/85">{res.archetype.blurb}</p>
             <p className="mt-g3 flex items-start gap-2 rounded-2xl border border-ink/25 bg-ink/5 p-g2 text-sm"><Info size={18} aria-hidden className="mt-0.5 shrink-0 text-accent" /><span><strong>Suggestions, not predictions.</strong> This is how you answered today. People change — that’s the point.</span></p>
           </div>
