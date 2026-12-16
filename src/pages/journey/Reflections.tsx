@@ -19,7 +19,7 @@ export default function Reflections() {
     play('save'); toast('Reflection saved'); setText('')
   }
   return (
-    <Page title="Reflections" description="A quiet place to notice what you’re learning about yourself." palette="coffee">
+    <Page title="Reflections" description="A quiet place to notice what you’re learning about yourself.">
       <div className="space-y-10 px-5 py-8 lg:px-0 lg:py-10">
         <header>
           <p className="eyebrow">Reflections</p>

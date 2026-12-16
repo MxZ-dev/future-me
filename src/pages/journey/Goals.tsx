@@ -116,7 +116,7 @@ export default function Goals() {
   const close = () => { setEditing(false); if (params.get('new')) setParams({}, { replace: true }) }
 
   return (
-    <Page title="Goals" description="Small goals with steps you can actually take." palette="rust">
+    <Page title="Goals" description="Small goals with steps you can actually take.">
       <div className="space-y-8 px-5 py-8 lg:px-0 lg:py-10">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>

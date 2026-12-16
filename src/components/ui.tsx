@@ -9,15 +9,15 @@ export const cx = clsx
 
 /** Page wrapper: palette, meta, and a soft enter/exit transition. */
 export function Page({ title, description, palette, children, className, image }: {
-  title: string; description?: string; palette: string; children: ReactNode; className?: string; image?: string
+  title: string; description?: string; palette?: string; children: ReactNode; className?: string; image?: string
 }) {
   useMeta({ title, description, palette, image })
   useEffect(() => { window.scrollTo(0, 0) }, [])
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
-      exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
+      initial={{ opacity: 0, y: 21, filter: 'blur(8px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } }}
+      exit={{ opacity: 0, y: -13, filter: 'blur(4px)', transition: { duration: 0.2 } }}
       className={cx('min-h-[70vh]', className)}
     >
       {children}
@@ -67,24 +67,27 @@ export function Eyebrow({ children, icon: Icon, className }: { children: ReactNo
 export function SplitHeading({ big, small, as: Tag = 'h2', className, italic }: { big: string; small: string; as?: 'h1' | 'h2' | 'h3'; className?: string; italic?: boolean }) {
   return (
     <Tag className={cx('leading-[.95]', className)}>
-      <span className="block font-grotesk text-base font-medium tracking-[.02em] text-muted sm:text-lg">{small}</span>
-      <span className={cx('mt-1 block font-display text-5xl font-[900] tracking-[-.035em] sm:text-6xl', italic && 'italic font-[600]')}>{big}</span>
+      <span className="block text-base font-semibold tracking-[.01em] text-muted sm:text-lg">{small}</span>
+      <motion.span
+        initial={{ opacity: 0, y: '40%' }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        className={cx('mt-2 block', italic ? 'font-display text-5xl font-[500] italic tracking-[-.02em] sm:text-6xl' : 'display text-[2.6rem] sm:text-6xl')}>{big}</motion.span>
     </Tag>
   )
 }
 
 export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="card-soft flex flex-col items-start gap-3 p-6">
-      <span className="grid h-11 w-11 place-items-center rounded-2xl bg-tint text-ink"><Icon size={20} aria-hidden /></span>
-      <h2 className="font-grotesk text-lg font-bold">{title}</h2>
+    <div className="daybreak relative flex flex-col items-start gap-3 overflow-hidden rounded-[21px] border-2 border-dashed border-ink/30 p-g4">
+      <motion.span animate={{ y: [0, -6, 0], rotate: [0, -6, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        className="grid h-13 w-13 place-items-center rounded-2xl border-2 border-ink bg-primary text-on-primary shadow-[3px_3px_0_var(--shadow-c)]"><Icon size={22} aria-hidden /></motion.span>
+      <h2 className="font-wide text-lg font-[800] uppercase tracking-tight">{title}</h2>
       <p className="text-muted">{body}</p>
       {action}
     </div>
   )
 }
 
-export function Meter({ value, label, className, color = 'var(--primary)' }: { value: number; label?: string; className?: string; color?: string }) {
+export function Meter({ value, label, className, color = 'linear-gradient(90deg, var(--primary), var(--accent))' }: { value: number; label?: string; className?: string; color?: string }) {
   return (
     <div className={cx('h-2.5 w-full overflow-hidden rounded-full bg-soft', className)} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-label={label}>
       <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} whileInView={{ width: `${Math.max(2, Math.min(100, value))}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} />
@@ -113,7 +116,8 @@ export function Toaster() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-8" role="status" aria-live="polite">
       {list.map((t) => (
-        <motion.div key={t.id} initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="pointer-events-auto rounded-2xl border-2 border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-bg shadow-lg">
+        <motion.div key={t.id} initial={{ opacity: 0, y: 21, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 26 }} className="pointer-events-auto flex items-center gap-2 rounded-full border-2 border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-bg shadow-[4px_4px_0_var(--color-violet)]">
+          <span className="h-2 w-2 rounded-full bg-lime" aria-hidden />
           {t.text}
         </motion.div>
       ))}

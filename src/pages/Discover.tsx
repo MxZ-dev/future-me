@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, Reorder } from 'motion/react'
-import { ArrowLeft, ArrowRight, ChevronUp, ChevronDown, GripVertical, RotateCcw, Sparkles, Clock, ShieldCheck, Heart, Check } from 'lucide-react'
-import { Page, cx } from '../components/ui'
+import { ArrowLeft, ArrowRight, ChevronUp, ChevronDown, GripVertical, RotateCcw, Sparkles, Clock, ShieldCheck, Heart, Check, Hammer, Lightbulb, Palette, HeartHandshake, Megaphone, ListChecks, CornerDownLeft } from 'lucide-react'
+import { Page, cx, toast } from '../components/ui'
+import { Magnetic, Starfield, Stagger, StaggerItem, Wave, confetti, EASE } from '../components/fx'
 import { COUNTRIES } from '../components/CountryPicker'
 import { CATEGORIES } from '../data/categories'
 import { QUESTION_BY_ID, SUBJECTS, LIFE_CHECK, STUDY_LENGTH, type Question } from '../data/questions'
-import { computeProfile, drawQuestions, VALUE_LABEL, type Context } from '../data/scoring'
+import { computeProfile, drawQuestions, RIASEC_INFO, VALUE_LABEL, type Context } from '../data/scoring'
 import { SKILLS, VALUES, type Skill, type Value } from '../data/types'
 import { newSeed } from '../lib/rng'
 import { actions, CURRENCY_OF, getState, useStore, type AgeBand, type CountryCode, type QuizAttempt } from '../lib/store'
@@ -35,44 +36,72 @@ export default function Discover() {
   if (attempt && !attempt.finished) return <Runner key={attempt.id} attempt={attempt} onDone={(aid) => navigate(`/profile/${aid}`)} />
 
   return (
-    <Page title="Discover yourself" description="A short set of scenarios — different every time — that maps your interests, values and strengths to careers worth exploring." palette="violet">
-      <section className="relative overflow-hidden">
-        <div className="orb absolute -left-32 top-10 h-96 w-96 opacity-60" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:py-24 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+    <Page title="Discover yourself" description="A short set of scenarios — different every time — that maps your interests, values and strengths to careers worth exploring.">
+      <section className="dark-band sky-gradient relative -mt-[76px] overflow-hidden pt-[76px]">
+        <Starfield />
+        <div className="relative mx-auto grid max-w-6xl gap-g5 px-5 py-g5 sm:py-g6 lg:grid-cols-[1.3fr_1fr] lg:items-center">
           <div>
-            <p className="eyebrow">Discover</p>
-            <h1 className="mt-3 font-display text-6xl font-[900] leading-[.9] tracking-[-.04em] sm:text-8xl">Who are you <em className="font-[400] text-primary">becoming?</em></h1>
-            <p className="mt-6 max-w-xl text-lg text-muted">About 30 quick moments — festivals, broken gadgets, group projects, free afternoons. No right answers, no grades. Just patterns in what you choose.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="eyebrow">Discover · about 10 minutes</motion.p>
+            <h1 className="mt-g2" aria-label="Who are you becoming?">
+              <span aria-hidden className="block overflow-hidden"><motion.span initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: EASE }} className="display block text-6xl sm:text-8xl">Who are you</motion.span></span>
+              <span aria-hidden className="block overflow-hidden pb-2"><motion.span initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ duration: 0.8, delay: 0.1, ease: EASE }} className="block font-display text-6xl font-[300] italic tracking-[-.04em] sm:text-8xl"><span className="gradient-text font-[600]">becoming?</span></motion.span></span>
+            </h1>
+            <p className="mt-g3 max-w-xl text-lg text-ink/85">About 30 quick moments — festivals, broken gadgets, group projects, free afternoons. No right answers. Just patterns in what you choose.</p>
+            <div className="mt-g4 flex flex-wrap gap-g2">
               {open ? (
                 <>
-                  <button className="btn btn-primary" onClick={() => setId(open.id)}>Continue where you left off <ArrowRight size={18} aria-hidden /></button>
-                  <button className="btn btn-ghost" onClick={() => { actions.remove('attempts', open.id); start() }}><RotateCcw size={16} aria-hidden /> Start fresh</button>
+                  <Magnetic><button className="btn btn-lg btn-accent shine-border rounded-full" onClick={() => setId(open.id)}>Continue where you left off <ArrowRight size={20} aria-hidden /></button></Magnetic>
+                  <button className="btn btn-ghost rounded-full" onClick={() => { actions.remove('attempts', open.id); start() }}><RotateCcw size={16} aria-hidden /> Start fresh</button>
                 </>
               ) : (
-                <button className="btn btn-primary" onClick={start}>{attempts.length ? 'Take it again — new questions' : 'Start'} <ArrowRight size={18} aria-hidden /></button>
+                <Magnetic><button className="btn btn-lg btn-accent shine-border rounded-full" onClick={start}>{attempts.length ? 'Take it again — new questions' : 'Start'} <ArrowRight size={20} aria-hidden /></button></Magnetic>
               )}
             </div>
-            {attempts.some((a) => a.finished) && <p className="mt-4 text-sm"><Link to="/profile" className="font-semibold text-primary underline underline-offset-4">See your latest profile</Link></p>}
+            {attempts.some((a) => a.finished) && <p className="mt-g2 text-sm"><Link to="/profile" className="font-semibold text-primary underline underline-offset-4">See your latest profile</Link></p>}
           </div>
-          <ul className="space-y-3">
-            {[
-              [Clock, 'About 7–10 minutes', 'Your progress saves automatically — leave and come back any time.'],
-              [Sparkles, 'Different every time', 'Questions are drawn from a large bank, so retakes feel fresh.'],
-              [ShieldCheck, 'Suggestions, not predictions', 'Results point you to things worth exploring. You decide what fits.'],
-            ].map(([I, t, b], i) => {
-              const Icon = I as typeof Clock
-              return (
-                <motion.li key={t as string} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.1 }} className="card flex gap-4 p-5">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-tint"><Icon size={20} aria-hidden /></span>
-                  <span><span className="block font-grotesk font-bold">{t as string}</span><span className="text-sm text-muted">{b as string}</span></span>
-                </motion.li>
-              )
-            })}
-          </ul>
+          <TypeCloud />
         </div>
+        <Wave fill="var(--color-cream)" />
+      </section>
+      <section className="mx-auto max-w-6xl px-5 pb-g5" aria-label="How the quiz works">
+        <Stagger className="grid gap-g3 md:grid-cols-3">
+          {[
+            [Clock, 'Saves as you go', 'Leave and come back any time. Nothing is lost.'],
+            [Sparkles, 'Different every time', 'Drawn from a big bank, so retakes feel fresh.'],
+            [ShieldCheck, 'Suggestions, not predictions', 'Results point to things worth exploring. You decide.'],
+          ].map(([I, t, b]) => {
+            const Icon = I as typeof Clock
+            return (
+              <StaggerItem key={t as string} className="card card-hover flex gap-g2 p-g3">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-tint"><Icon size={20} aria-hidden /></span>
+                <span><span className="block font-bold">{t as string}</span><span className="text-sm text-muted">{b as string}</span></span>
+              </StaggerItem>
+            )
+          })}
+        </Stagger>
       </section>
     </Page>
+  )
+}
+
+/** The six "types" you might discover, floating gently. */
+function TypeCloud() {
+  const items = [
+    { l: 'R', icon: Hammer }, { l: 'I', icon: Lightbulb }, { l: 'A', icon: Palette },
+    { l: 'S', icon: HeartHandshake }, { l: 'E', icon: Megaphone }, { l: 'C', icon: ListChecks },
+  ] as const
+  return (
+    <div className="grid grid-cols-2 gap-g2 sm:grid-cols-3" aria-label="Six interest types you might discover" role="list">
+      {items.map((it, i) => (
+        <motion.div key={it.l} role="listitem"
+          initial={{ opacity: 0, y: 30, rotate: i % 2 ? 4 : -4 }} animate={{ opacity: 1, y: [0, -8, 0], rotate: i % 2 ? 2 : -2 }}
+          transition={{ opacity: { delay: 0.2 + i * 0.08 }, y: { duration: 4 + i * 0.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }, rotate: { delay: 0.2 + i * 0.08 } }}
+          className={cx('flex flex-col gap-2 rounded-[21px] border-2 p-g2', i === 2 ? 'border-night bg-sunrise text-night' : i === 3 ? 'border-night bg-violet text-white' : 'border-ink/25 bg-surface/70 backdrop-blur')}>
+          <it.icon size={22} aria-hidden />
+          <span className="font-wide text-sm font-[800] uppercase">{RIASEC_INFO[it.l].name}</span>
+        </motion.div>
+      ))}
+    </div>
   )
 }
 
@@ -95,8 +124,15 @@ function Runner({ attempt, onDone }: { attempt: QuizAttempt; onDone: (id: string
   const go = (to: number) => { setDir(to > step ? 1 : -1); save({ context: { _step: to } }) }
   const next = () => {
     play('select')
-    if (step + 1 >= total) finish()
-    else go(step + 1)
+    if (step + 1 >= total) return finish()
+    go(step + 1)
+    const done = step + 1 - CONTEXT_STEPS.length
+    if (done > 0 && done % 6 === 0) {
+      const a = current()
+      const r = computeProfile(a.answers, a.context as Context, [])
+      const lead = r.top[0]
+      toast(lead ? `Checkpoint: you’re leaning ${RIASEC_INFO[lead].name}. Keep going!` : 'Checkpoint reached. Keep going!')
+    }
   }
   const finish = () => {
     const a = current()
@@ -106,30 +142,36 @@ function Runner({ attempt, onDone }: { attempt: QuizAttempt; onDone: (id: string
     if (c.ageBand) actions.setSettings({ ageBand: c.ageBand as AgeBand })
     actions.log('quiz', attempt.id)
     play('complete')
+    confetti()
     onDone(attempt.id)
   }
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [step])
+  const scope = useRef<HTMLDivElement>(null)
+  useQuizKeys(scope)
   const pct = Math.round((step / total) * 100)
 
   return (
-    <Page title="Discover — in progress" palette="violet">
-      <div className="sticky top-16 z-20 border-b-2 border-ink bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-4 px-5 py-3">
-          <button className="btn btn-sm btn-ghost" disabled={step === 0} onClick={() => go(step - 1)}><ArrowLeft size={16} aria-hidden /> Back</button>
-          <div className="flex-1">
-            <div className="h-2.5 overflow-hidden rounded-full bg-soft" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step} aria-label="Progress">
-              <motion.div className="h-full rounded-full bg-primary" animate={{ width: `${pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+    <Page title="Discover — in progress" className="daybreak">
+      <div className="sticky top-[84px] z-20 px-3">
+        <div className="mx-auto flex max-w-3xl items-center gap-g2 rounded-full border-2 border-ink bg-surface/90 px-2 py-1.5 backdrop-blur">
+          <button className="btn btn-sm btn-ghost rounded-full" disabled={step === 0} onClick={() => go(step - 1)}><ArrowLeft size={16} aria-hidden /> Back</button>
+          <div className="relative flex-1">
+            <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-soft" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step} aria-label="Progress">
+              <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, var(--color-violet), var(--color-sunrise))' }} animate={{ width: `${Math.max(3, pct)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
             </div>
+            {[25, 50, 75].map((m) => <span key={m} aria-hidden className={cx('absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink transition-colors duration-500', pct >= m ? 'bg-lime' : 'bg-surface')} style={{ left: `${m}%` }} />)}
           </div>
-          <span className="font-mono text-xs text-muted tabular">{step + 1}/{total}</span>
+          <span className="min-w-[3.5rem] pr-3 text-right font-mono text-xs font-semibold tabular">{step + 1}/{total}</span>
         </div>
       </div>
 
-      <div className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
-        <p className="font-mono text-[11px] uppercase tracking-[.2em] text-muted">{isCtx ? 'About you' : 'Scenario'} · saved automatically</p>
+      <div ref={scope} className="mx-auto max-w-3xl px-5 py-g5">
+        <p className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-surface px-3 py-1 text-[11px] font-bold uppercase tracking-[.18em] text-muted">
+          <span className={cx('h-2 w-2 rounded-full', isCtx ? 'bg-primary' : 'bg-accent')} aria-hidden />{isCtx ? 'About you' : `Scenario ${step - CONTEXT_STEPS.length + 1}`} · saved automatically
+        </p>
         <AnimatePresence mode="wait" custom={dir}>
-          <motion.div key={step} custom={dir} initial={{ opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * dir }} transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}>
+          <motion.div key={step} custom={dir} initial={{ opacity: 0, x: 55 * dir, rotate: 1.5 * dir }} animate={{ opacity: 1, x: 0, rotate: 0 }} exit={{ opacity: 0, x: -55 * dir, rotate: -1.5 * dir }} transition={{ duration: 0.35, ease: EASE }}>
             {isCtx ? (
               <ContextStep kind={CONTEXT_STEPS[step]!} ctx={ctx} save={(c) => save({ context: c })} next={next} />
             ) : q ? (
@@ -145,27 +187,49 @@ function Runner({ attempt, onDone }: { attempt: QuizAttempt; onDone: (id: string
 function Title({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
     <>
-      <h1 className="mt-3 font-display text-3xl font-[800] leading-tight tracking-[-.02em] sm:text-5xl">{children}</h1>
-      {hint && <p className="mt-3 text-muted">{hint}</p>}
+      <h1 className="mt-g3 font-display text-3xl font-[600] leading-[1.08] tracking-[-.025em] sm:text-5xl">{children}</h1>
+      {hint && <p className="mt-g2 text-muted">{hint}</p>}
     </>
   )
 }
 function NextBtn({ onClick, disabled, label = 'Next', skip }: { onClick: () => void; disabled?: boolean; label?: string; skip?: () => void }) {
   return (
-    <div className="mt-10 flex flex-wrap items-center gap-3">
-      <button className="btn btn-primary" disabled={disabled} onClick={onClick}>{label} <ArrowRight size={18} aria-hidden /></button>
-      {skip && <button className="btn btn-ghost" onClick={skip}>Skip</button>}
+    <div className="mt-g4 flex flex-wrap items-center gap-g2">
+      <button className="btn btn-lg btn-primary rounded-full" disabled={disabled} onClick={onClick} data-next>{label} <ArrowRight size={20} aria-hidden /></button>
+      {skip && <button className="btn btn-ghost rounded-full" onClick={skip}>Skip</button>}
+      <span className="ml-auto hidden items-center gap-1.5 text-xs text-muted sm:flex" aria-hidden>Keys <kbd className="rounded border border-ink/20 bg-surface px-1.5 font-mono">1–9</kbd> to pick · <kbd className="inline-flex items-center rounded border border-ink/20 bg-surface px-1.5 font-mono"><CornerDownLeft size={11} /></kbd> next</span>
     </div>
   )
 }
 function Choice({ on, onClick, children, role = 'radio' }: { on: boolean; onClick: () => void; children: React.ReactNode; role?: 'radio' | 'checkbox' }) {
   return (
-    <button type="button" role={role} aria-checked={on} onClick={onClick}
-      className={cx('flex w-full items-center gap-3 rounded-2xl border-2 border-ink p-4 text-left font-semibold transition-all', on ? 'bg-primary text-on-primary shadow-[4px_4px_0_var(--ink)]' : 'bg-surface hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--ink)]')}>
-      <span className={cx('grid h-6 w-6 shrink-0 place-items-center border-2 border-current', role === 'radio' ? 'rounded-full' : 'rounded-md')}>{on && <Check size={14} strokeWidth={3} aria-hidden />}</span>
-      <span className="flex-1">{children}</span>
-    </button>
+    <motion.button type="button" role={role} aria-checked={on} onClick={onClick} data-choice
+      whileTap={{ scale: 0.97 }} animate={on ? { scale: [1, 1.03, 1] } : { scale: 1 }} transition={{ duration: 0.3 }}
+      className={cx('flex w-full items-center gap-g2 rounded-[18px] border-2 border-ink p-g2 pr-g3 text-left font-semibold transition-[background-color,color,box-shadow,transform] duration-200', on ? 'bg-primary text-on-primary shadow-[5px_5px_0_var(--shadow-c)]' : 'bg-surface hover:-translate-y-0.5 hover:shadow-[5px_5px_0_var(--shadow-c)]')}>
+      <span className={cx('grid h-8 w-8 shrink-0 place-items-center border-2 transition-colors', role === 'radio' ? 'rounded-full' : 'rounded-lg', on ? 'border-on-primary bg-on-primary text-primary' : 'border-ink/30')}>{on ? <Check size={16} strokeWidth={3} aria-hidden /> : null}</span>
+      <span className="flex-1 text-[1.05rem]">{children}</span>
+    </motion.button>
   )
+}
+
+/** Number keys pick the n-th choice; Enter presses Next. */
+function useQuizKeys(scope: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || e.metaKey || e.ctrlKey || e.altKey) return
+      const root = scope.current; if (!root) return
+      if (/^[1-9]$/.test(e.key)) {
+        const btn = root.querySelectorAll<HTMLButtonElement>('[data-choice]')[Number(e.key) - 1]
+        if (btn) { e.preventDefault(); btn.click(); btn.focus() }
+      } else if (e.key === 'Enter' && !(t instanceof HTMLButtonElement)) {
+        const n = root.querySelector<HTMLButtonElement>('[data-next]')
+        if (n && !n.disabled) { e.preventDefault(); n.click() }
+      }
+    }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [scope])
 }
 
 /* ---------- Fixed context steps ---------- */
@@ -276,7 +340,7 @@ function Slider({ label, left, right, value, onChange }: { label: string; left: 
   return (
     <label className="mt-8 block">
       <span className="label">{label}</span>
-      <input type="range" min={0} max={100} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[var(--primary)]" />
+      <input type="range" min={0} max={100} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} className="fm-range mt-2 w-full" style={{ ['--v' as string]: `${value}%` }} />
       <span className="mt-1 flex justify-between text-sm text-muted"><span>{left}</span><span>{right}</span></span>
     </label>
   )
@@ -303,11 +367,13 @@ function QuestionStep({ q, value, onAnswer, next, last }: { q: Question; value: 
           <div role="radiogroup" className="mt-8 grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
             {q.options.map((o, i) => (
               <div key={o.id} className="contents">
-                {i === 1 && <span className="grid place-items-center font-display text-2xl italic text-muted" aria-hidden>or</span>}
-                <button type="button" role="radio" aria-checked={value === o.id} onClick={() => { onAnswer(o.id) }}
-                  className={cx('min-h-32 rounded-[22px] border-2 border-ink p-6 text-left font-grotesk text-xl font-bold transition-all', value === o.id ? 'bg-primary text-on-primary shadow-[6px_6px_0_var(--ink)]' : 'bg-surface hover:-translate-y-1 hover:shadow-[6px_6px_0_var(--ink)]')}>
+                {i === 1 && <span className="grid h-12 w-12 place-items-center self-center justify-self-center rounded-full border-2 border-ink bg-accent font-display text-xl italic text-on-accent" aria-hidden>or</span>}
+                <motion.button type="button" role="radio" aria-checked={value === o.id} onClick={() => { onAnswer(o.id) }} data-choice
+                  whileHover={{ rotate: i ? 1.2 : -1.2, y: -4 }} whileTap={{ scale: 0.96 }}
+                  className={cx('min-h-40 rounded-[26px] border-2 border-ink p-g4 text-left text-xl font-bold transition-colors', value === o.id ? 'bg-primary text-on-primary shadow-[7px_7px_0_var(--shadow-c)]' : 'bg-surface shadow-[4px_4px_0_var(--shadow-c)]')}>
+                  <span className="mb-g2 block font-wide text-xs font-[800] uppercase opacity-60">Option {i ? 'B' : 'A'}</span>
                   {o.label}
-                </button>
+                </motion.button>
               </div>
             ))}
           </div>
@@ -319,12 +385,12 @@ function QuestionStep({ q, value, onAnswer, next, last }: { q: Question; value: 
       return (
         <div>
           <Title hint={q.hint ?? 'Slide towards whichever side feels more like you.'}>{q.prompt}</Title>
-          <div className="mt-10 grid grid-cols-2 gap-4 font-grotesk text-lg font-bold">
+          <div className="mt-g5 grid grid-cols-2 gap-4 text-lg font-bold">
             <p className={cx('transition-opacity', v > 60 && 'opacity-40')}>{q.left.label}</p>
             <p className={cx('text-right transition-opacity', v < 40 && 'opacity-40')}>{q.right.label}</p>
           </div>
           <input type="range" min={0} max={100} step={5} value={v} aria-label={`${q.left.label} or ${q.right.label}`} aria-valuetext={v < 40 ? q.left.label : v > 60 ? q.right.label : 'Somewhere in between'}
-            onChange={(e) => onAnswer(Number(e.target.value))} className="mt-4 w-full accent-[var(--primary)]" />
+            onChange={(e) => onAnswer(Number(e.target.value))} className="fm-range mt-g2 w-full" style={{ ['--v' as string]: `${v}%` }} />
           <NextBtn onClick={() => { if (value == null) onAnswer(50); next() }} label={label} />
         </div>
       )
@@ -354,8 +420,8 @@ function RankQ({ q, value, onAnswer, next, label }: { q: Extract<Question, { typ
         {order.map((id, i) => {
           const o = q.options.find((x) => x.id === id)!
           return (
-            <Reorder.Item key={id} value={id} className="flex cursor-grab items-center gap-3 rounded-2xl border-2 border-ink bg-surface p-3 active:cursor-grabbing active:shadow-[6px_6px_0_var(--ink)]">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary font-mono font-bold text-on-primary">{i + 1}</span>
+            <Reorder.Item key={id} value={id} className="flex cursor-grab items-center gap-3 rounded-2xl border-2 border-ink bg-surface p-3 active:cursor-grabbing active:shadow-[6px_6px_0_var(--shadow-c)]">
+              <motion.span layout className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink bg-primary font-wide font-[800] text-on-primary">{i + 1}</motion.span>
               <GripVertical size={18} aria-hidden className="shrink-0 text-muted" />
               <span className="flex-1 font-semibold">{o.label}</span>
               <span className="flex gap-1">

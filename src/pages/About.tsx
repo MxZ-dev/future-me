@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { Compass, HeartHandshake, Mail, ShieldCheck, Shuffle } from 'lucide-react'
 import Instagram from '../components/InstagramIcon'
 import { Page } from '../components/ui'
+import { Starfield, Wave } from '../components/fx'
 import FeedbackButton from '../components/Feedback'
 
 const FOUNDERS = [
@@ -18,12 +19,16 @@ const PRINCIPLES = [
 
 export default function About() {
   return (
-    <Page title="About & contact" description="Future Me was made by students Zayan and Yuvaan. Contact us on Instagram or by email." palette="royal">
-      <section className="mx-auto max-w-7xl px-5 pb-8 pt-12 sm:px-6">
+    <Page title="About & contact" description="Future Me was made by students Zayan and Yuvaan. Contact us on Instagram or by email.">
+      <section className="dark-band sky-gradient relative z-10 -mt-[76px] pt-[76px]">
+        <div className="absolute inset-0 overflow-hidden" aria-hidden><Starfield /></div>
+        <div className="relative mx-auto max-w-7xl px-5 pb-g4 pt-g5 sm:px-6">
         <p className="eyebrow">About Future Me</p>
-        <h1 className="mt-3 max-w-4xl font-display text-5xl font-[300] leading-[.95] tracking-[-.03em] sm:text-7xl">
-          Built by two students who were asked <span className="font-[900] italic text-primary">“so, what do you want to be?”</span> one too many times.
+        <h1 className="mt-g2 max-w-5xl font-display text-4xl font-[300] leading-[1] tracking-[-.03em] sm:text-7xl">
+          Built by two students who were asked <span className="font-wide font-[900] not-italic uppercase tracking-[-.03em] gradient-text">“so, what do you want to be?”</span> one too many times.
         </h1>
+        </div>
+        <Wave fill="var(--color-cream)" className="relative" />
       </section>
 
       <section className="mx-auto grid max-w-7xl gap-8 px-5 py-8 sm:px-6 md:grid-cols-2">
@@ -32,7 +37,7 @@ export default function About() {
             className="card flex items-center gap-5 p-6 sm:p-8">
             <span className={`grid h-24 w-24 shrink-0 place-items-center rounded-[28px] border-2 border-ink font-display text-5xl font-[900] italic ${f.color}`} style={{ rotate: `${f.tilt}deg` }} aria-hidden>{f.name[0]}</span>
             <div>
-              <p className="font-grotesk text-xs font-bold uppercase tracking-[.18em] text-muted">{f.role}</p>
+              <p className="eyebrow text-xs">{f.role}</p>
               <h2 className="font-display text-4xl font-[800]">{f.name}</h2>
               <p className="mt-2 text-muted">{f.line}</p>
             </div>
@@ -41,12 +46,12 @@ export default function About() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6">
-        <h2 className="font-condensed text-5xl uppercase sm:text-6xl">What we believe</h2>
+        <h2 className="display text-4xl sm:text-6xl">What we believe</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PRINCIPLES.map((p) => (
             <div key={p.title} className="card-soft p-6">
               <p.icon size={22} aria-hidden className="text-primary" />
-              <h3 className="mt-4 font-grotesk text-lg font-bold">{p.title}</h3>
+              <h3 className="mt-4 font-wide text-lg font-[800]">{p.title}</h3>
               <p className="mt-2 text-sm text-muted">{p.body}</p>
             </div>
           ))}

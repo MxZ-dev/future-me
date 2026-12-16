@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, CornerDownRight, Info, MapPin, Shuffle, X } from 'lucide-react'
 import { Page, cx } from '../components/ui'
+import { Starfield, Wave } from '../components/fx'
 import { actions } from '../lib/store'
 
 type Step = { at: string; text: string; turn?: boolean }
@@ -10,7 +11,7 @@ type Story = { id: string; name: string; now: string; slug: string; country: str
 
 /** Illustrative journeys built from common real paths. Not real people. */
 const STORIES: Story[] = [
-  { id: 'meera', name: 'Meera', now: 'UX designer', slug: 'ux-designer', country: 'India', tilt: -2, color: '#ffd6a5', lesson: 'A “wrong” first choice taught the skill that mattered most later: understanding people.',
+  { id: 'meera', name: 'Meera', now: 'UX designer', slug: 'ux-designer', country: 'India', tilt: -2, color: '#ebe5ff', lesson: 'A “wrong” first choice taught the skill that mattered most later: understanding people.',
     related: ['ux-researcher', 'graphic-designer'],
     steps: [
       { at: 'Grade 9', text: 'Loved drawing and redesigning her school club’s posters. Also good at biology.' },
@@ -19,7 +20,7 @@ const STORIES: Story[] = [
       { at: 'Age 18–22', text: 'Studied design. Her biology helped on a project redesigning a hospital appointment app.' },
       { at: 'Now', text: 'Designs health apps — the overlap of the two things she liked.' },
     ] },
-  { id: 'tom', name: 'Tom', now: 'Electrician, now running a small business', slug: 'electrician', country: 'UK', tilt: 1.5, color: '#caffbf', lesson: 'University isn’t the only serious route. An apprenticeship paid him while he learned.',
+  { id: 'tom', name: 'Tom', now: 'Electrician, now running a small business', slug: 'electrician', country: 'UK', tilt: 1.5, color: '#ffdcc8', lesson: 'University isn’t the only serious route. An apprenticeship paid him while he learned.',
     related: ['solar-technician', 'entrepreneur'],
     steps: [
       { at: 'Year 10', text: 'Bored in most lessons, but the one who fixed everyone’s bikes and plugs.' },
@@ -28,7 +29,7 @@ const STORIES: Story[] = [
       { at: 'Age 25', text: 'Took a short business course at night and hired his first apprentice.', turn: true },
       { at: 'Now', text: 'Runs a team fitting solar and EV chargers.' },
     ] },
-  { id: 'aisha', name: 'Aisha', now: 'Data analyst for a football club', slug: 'sports-data-analyst', country: 'UAE', tilt: -1, color: '#bde0fe', lesson: 'Two “unrelated” interests — sport and maths — turned out to be one career.',
+  { id: 'aisha', name: 'Aisha', now: 'Data analyst for a football club', slug: 'sports-data-analyst', country: 'UAE', tilt: -1, color: '#e9fbc0', lesson: 'Two “unrelated” interests — sport and maths — turned out to be one career.',
     related: ['data-analyst', 'sports-manager'],
     steps: [
       { at: 'Grade 8', text: 'Played football every day and kept spreadsheets of her team’s results for fun.' },
@@ -37,7 +38,7 @@ const STORIES: Story[] = [
       { at: 'Age 22', text: 'Shared her match analyses online; a club analyst noticed.' },
       { at: 'Now', text: 'Turns player-tracking data into training advice.' },
     ] },
-  { id: 'rohan', name: 'Rohan', now: 'Lawyer who switched to policy', slug: 'policy-analyst', country: 'India', tilt: 2, color: '#ffc6ff', lesson: 'Changing direction at 28 wasn’t starting over. Every legal skill came with him.',
+  { id: 'rohan', name: 'Rohan', now: 'Lawyer who switched to policy', slug: 'policy-analyst', country: 'India', tilt: 2, color: '#ebe5ff', lesson: 'Changing direction at 28 wasn’t starting over. Every legal skill came with him.',
     related: ['lawyer', 'human-rights-advocate'],
     steps: [
       { at: 'Grade 10', text: 'Won debates; teachers said “you should be a lawyer”.' },
@@ -46,7 +47,7 @@ const STORIES: Story[] = [
       { at: 'Age 28', text: 'Moved to a think tank writing education policy.', turn: true },
       { at: 'Now', text: 'Helps write the rules instead of arguing about them.' },
     ] },
-  { id: 'jess', name: 'Jess', now: 'Paramedic', slug: 'paramedic', country: 'US', tilt: -1.5, color: '#fdffb6', lesson: 'Trying a job first (as a volunteer) answered questions no quiz could.',
+  { id: 'jess', name: 'Jess', now: 'Paramedic', slug: 'paramedic', country: 'US', tilt: -1.5, color: '#ffdcc8', lesson: 'Trying a job first (as a volunteer) answered questions no quiz could.',
     related: ['nurse', 'doctor'],
     steps: [
       { at: 'Grade 9', text: 'Wanted to be a doctor, mostly from watching TV.' },
@@ -55,7 +56,7 @@ const STORIES: Story[] = [
       { at: 'Age 19–21', text: 'Trained as an EMT, then a paramedic programme at community college.' },
       { at: 'Now', text: 'Works on an ambulance; thinking about nursing school later.' },
     ] },
-  { id: 'kabir', name: 'Kabir', now: 'Game developer', slug: 'game-developer', country: 'UK', tilt: 1, color: '#a0c4ff', lesson: 'Small projects you finish beat big plans you don’t. His portfolio got him in.',
+  { id: 'kabir', name: 'Kabir', now: 'Game developer', slug: 'game-developer', country: 'UK', tilt: 1, color: '#e9fbc0', lesson: 'Small projects you finish beat big plans you don’t. His portfolio got him in.',
     related: ['software-engineer', 'animator'],
     steps: [
       { at: 'Year 8', text: 'Made tiny games in Scratch, then free game engines.' },
@@ -64,7 +65,7 @@ const STORIES: Story[] = [
       { at: 'Age 22', text: 'Joined an indie studio after they played his game-jam project.' },
       { at: 'Now', text: 'Builds gameplay systems — and still does game jams.' },
     ] },
-  { id: 'leila', name: 'Leila', now: 'Marine biologist', slug: 'marine-biologist', country: 'UAE', tilt: -2.5, color: '#9bf6ff', lesson: 'Curiosity first, title later. She didn’t hear the words “marine biologist” until age 15.',
+  { id: 'leila', name: 'Leila', now: 'Marine biologist', slug: 'marine-biologist', country: 'UAE', tilt: -2.5, color: '#ebe5ff', lesson: 'Curiosity first, title later. She didn’t hear the words “marine biologist” until age 15.',
     related: ['oceanographer', 'conservation-scientist'],
     steps: [
       { at: 'Grade 7', text: 'Spent every beach trip looking under rocks.' },
@@ -73,7 +74,7 @@ const STORIES: Story[] = [
       { at: 'Age 23', text: 'Master’s degree in marine science; learned diving and data analysis.' },
       { at: 'Now', text: 'Monitors reef health — half in the water, half at a laptop.' },
     ] },
-  { id: 'sam', name: 'Sam', now: 'Teacher, then instructional designer', slug: 'instructional-designer', country: 'US', tilt: 2, color: '#ffadad', lesson: 'A skill you love can move between jobs. Explaining things clearly was his thread.',
+  { id: 'sam', name: 'Sam', now: 'Teacher, then instructional designer', slug: 'instructional-designer', country: 'US', tilt: 2, color: '#ffdcc8', lesson: 'A skill you love can move between jobs. Explaining things clearly was his thread.',
     related: ['teacher', 'ux-designer'],
     steps: [
       { at: 'Grade 10', text: 'The friend everyone asked for help before tests.' },
@@ -89,17 +90,22 @@ export default function Stories() {
   const show = (s: Story) => { setOpen(s); actions.log('story', s.id) }
 
   return (
-    <Page title="Career journeys" description="Illustrative career journeys based on common real paths — showing how careers twist, turn and combine." palette="pumpkin">
-      <section className="mx-auto max-w-7xl px-5 pb-10 pt-12 sm:px-6">
+    <Page title="Career journeys" description="Illustrative career journeys based on common real paths — showing how careers twist, turn and combine.">
+      <section className="dark-band sky-gradient relative z-10 -mt-[76px] pt-[76px]">
+        <div className="absolute inset-0 overflow-hidden" aria-hidden><Starfield /></div>
+        <svg aria-hidden viewBox="0 0 600 200" className="pointer-events-none absolute right-0 top-28 hidden w-[46%] opacity-70 md:block" fill="none"><path d="M10 170 C 120 170, 90 40, 210 60 S 300 180, 380 120 S 470 20, 590 40" stroke="url(#sg)" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 12" className="animate-[dash_14s_linear_infinite]" /><defs><linearGradient id="sg"><stop stopColor="#9a83ff" /><stop offset="1" stopColor="#ff7a3d" /></linearGradient></defs><circle cx="590" cy="40" r="8" fill="#c8f560" /></svg>
+        <div className="relative mx-auto max-w-7xl px-5 pb-g4 pt-g5 sm:px-6">
         <p className="eyebrow">Real paths</p>
-        <h1 className="mt-3 leading-[.9]">
-          <span className="block font-grotesk text-2xl font-medium sm:text-3xl">Nobody’s path is</span>
-          <span className="block font-condensed text-7xl uppercase sm:text-9xl">a straight <span className="font-display font-[300] normal-case italic text-accent">line.</span></span>
+        <h1 className="mt-g2 leading-[.95]">
+          <span className="block text-2xl font-medium text-ink/80 sm:text-3xl">Nobody’s path is</span>
+          <span className="display block text-5xl sm:text-8xl">a straight <span className="font-display font-[400] normal-case italic tracking-[-.02em] gradient-text">line.</span></span>
         </h1>
-        <p role="note" className="mt-6 flex max-w-2xl items-start gap-2 rounded-2xl border-2 border-dashed border-ink/40 bg-surface p-4 text-sm">
+        <p role="note" className="mt-g4 flex max-w-2xl items-start gap-2 rounded-2xl border-2 border-dashed border-ink/40 bg-white/5 p-4 text-sm">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
           <span><strong>Illustrative journeys based on common real paths.</strong> These people are made up — but each route, exam and turn is a real way people get into these careers.</span>
         </p>
+        </div>
+        <Wave fill="var(--color-cream)" className="relative" />
       </section>
 
       <section className="tex-cardboard ripped-top ripped-bottom py-14" aria-label="Journeys">
@@ -153,7 +159,7 @@ function StoryDialog({ s, onClose }: { s: Story; onClose: () => void }) {
           {s.steps.map((st, i) => (
             <motion.li key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.07 }} className="relative">
               <span className={cx('absolute -left-[33px] top-1 h-4 w-4 rounded-full border-2 border-ink', st.turn ? 'bg-accent' : 'bg-surface')} aria-hidden />
-              <p className="font-grotesk text-xs font-bold uppercase tracking-widest text-muted">{st.at}{st.turn && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] text-on-accent">turn</span>}</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted">{st.at}{st.turn && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] text-on-accent">turn</span>}</p>
               <p className="mt-1">{st.text}</p>
             </motion.li>
           ))}

@@ -27,7 +27,8 @@ export function Ring({ value, size = 56, stroke = 6, label }: { value: number; s
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label ?? `${Math.round(value)}% complete`} className="-rotate-90">
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--soft)" strokeWidth={stroke} />
-      <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--primary)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c}
+      <defs><linearGradient id={`ring-${size}`}><stop offset="0" stopColor="#6c4bff" /><stop offset="1" stopColor="#ff7a3d" /></linearGradient></defs>
+      <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#ring-${size})`} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c}
         initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - value / 100) }} transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }} />
     </svg>
   )
@@ -44,6 +45,7 @@ export function toggleStep(goal: Goal, stepId: string) {
     const all = steps.every((s) => s.done)
     play(all ? 'milestone' : 'complete')
     toast(all ? `Goal complete: ${goal.title}` : 'Step done')
+    if (all) void import('../../components/fx/confetti').then((m) => m.confetti())
   }
 }
 
@@ -52,7 +54,7 @@ export function StepCheck({ done, onToggle, label }: { done: boolean; onToggle: 
   return (
     <button type="button" role="checkbox" aria-checked={done} aria-label={label}
       onClick={() => { onToggle(); if (!done && ref.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) animate(ref.current, { scale: [0.4, 1.2, 1], duration: 500, ease: 'outBack' }) }}
-      className={cx('grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-ink transition-colors', done ? 'bg-primary text-on-primary' : 'bg-surface hover:bg-soft')}>
+      className={cx('grid h-8 w-8 shrink-0 place-items-center rounded-xl border-2 border-ink transition-all active:scale-90', done ? 'bg-lime text-night' : 'bg-surface hover:bg-soft')}>
       <span ref={ref} className="grid place-items-center">{done && <Check size={16} strokeWidth={3} aria-hidden />}</span>
     </button>
   )
@@ -62,8 +64,8 @@ export function SectionTitle({ kicker, children, action }: { kicker?: string; ch
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        {kicker && <p className="font-mono text-[11px] uppercase tracking-[.2em] text-muted">{kicker}</p>}
-        <h2 className="font-grotesk text-xl font-bold">{children}</h2>
+        {kicker && <p className="eyebrow text-[11px]">{kicker}</p>}
+        <h2 className="mt-1 font-wide text-xl font-[800] tracking-[-.02em]">{children}</h2>
       </div>
       {action}
     </div>

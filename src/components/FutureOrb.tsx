@@ -7,10 +7,10 @@ function Core() {
   const core = useRef<Mesh>(null)
   const ring = useRef<Group>(null)
   const moons = useMemo(() => [
-    { r: 1.95, s: 0.2, speed: 0.45, tilt: 0.4, color: '#ffffff', phase: 0 },
-    { r: 2.35, s: 0.14, speed: -0.32, tilt: -0.6, color: '#ff4b3e', phase: 2 },
-    { r: 2.7, s: 0.11, speed: 0.24, tilt: 1.1, color: '#1d1d2b', phase: 4 },
-    { r: 2.1, s: 0.09, speed: 0.6, tilt: -1.2, color: '#9fd3ff', phase: 1 },
+    { r: 1.95, s: 0.2, speed: 0.45, tilt: 0.4, color: '#fbf7ee', phase: 0 },
+    { r: 2.35, s: 0.14, speed: -0.32, tilt: -0.6, color: '#ff7a3d', phase: 2 },
+    { r: 2.7, s: 0.11, speed: 0.24, tilt: 1.1, color: '#c8f560', phase: 4 },
+    { r: 2.1, s: 0.09, speed: 0.6, tilt: -1.2, color: '#b8a8ff', phase: 1 },
   ], [])
   const refs = useRef<(Mesh | null)[]>([])
   useFrame(({ clock, pointer }) => {
@@ -33,12 +33,12 @@ function Core() {
     <group>
       <mesh ref={core}>
         <icosahedronGeometry args={[1.45, 24]} />
-        <meshStandardMaterial color="#5aa9e6" roughness={0.55} metalness={0.05} />
+        <meshStandardMaterial color="#7b5cff" roughness={0.45} metalness={0.05} />
       </mesh>
       <group ref={ring}>
         <mesh rotation={[Math.PI / 2.4, 0.2, 0]}>
           <torusGeometry args={[2.25, 0.025, 12, 120]} />
-          <meshStandardMaterial color="#1d1d2b" roughness={0.8} />
+          <meshStandardMaterial color="#fbf7ee" roughness={0.6} emissive="#fbf7ee" emissiveIntensity={0.25} />
         </mesh>
       </group>
       {moons.map((m, i) => (
@@ -56,7 +56,7 @@ export default function FutureOrb() {
     <Canvas camera={{ position: [0, 0, 6.4], fov: 45 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }} aria-hidden>
       <ambientLight intensity={0.75} />
       <directionalLight position={[3, 4, 5]} intensity={1.6} />
-      <directionalLight position={[-4, -2, -3]} intensity={0.5} color="#ff4b3e" />
+      <directionalLight position={[-4, -2, -3]} intensity={1.1} color="#ff7a3d" />
       <Core />
     </Canvas>
   )

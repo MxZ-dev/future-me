@@ -21,7 +21,7 @@ export default function Vision() {
   const flip = (w: string) => actions.setSettings({ visionWords: words.includes(w) ? words.filter((x) => x !== w) : [...words, w].slice(0, 5) })
 
   return (
-    <Page title="Your vision" description="Imagine the person you want to become." palette="violet">
+    <Page title="Your vision" description="Imagine the person you want to become.">
       <div className="space-y-10 px-5 py-8 lg:px-0 lg:py-10">
         <header className="relative overflow-hidden rounded-[28px] border-2 border-ink bg-tint/60 p-6 sm:p-10">
           <div className="orb absolute -bottom-24 -right-16 h-72 w-72 opacity-70" aria-hidden />

@@ -83,7 +83,7 @@ export default function Settings() {
   }
 
   return (
-    <Page title="Settings" description="Your Future Me settings, data and privacy." palette="pumpkin">
+    <Page title="Settings" description="Your Future Me settings, data and privacy.">
       <div className="space-y-8 px-5 py-8 lg:px-0 lg:py-10">
         <header>
           <p className="eyebrow">Settings</p>

@@ -190,9 +190,9 @@ function Choose({ step, onDone }: { step: Extract<Step, { type: 'choose' }>; onD
         </div>
       )}
       {step.code && (
-        <pre className="mb-5 overflow-x-auto rounded-2xl border-2 border-ink bg-[#0f241b] p-4 font-mono text-[13px] leading-relaxed text-[#cdeedd]">
-          <div className="mb-2 flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-[#d7263d]" /><span className="h-2.5 w-2.5 rounded-full bg-[#f2c14e]" /><span className="h-2.5 w-2.5 rounded-full bg-[#4fbf7a]" /></div>
-          {step.code.map((l, i) => <div key={i}><span className="mr-3 select-none text-[#5f8a74]">{String(i + 1).padStart(2, ' ')}</span>{l}</div>)}
+        <pre className="mb-5 overflow-x-auto rounded-2xl border-2 border-ink bg-[#07051a] p-4 font-mono text-[13px] leading-relaxed text-[#e8e4ff]">
+          <div className="mb-2 flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-[#ff7a3d]" /><span className="h-2.5 w-2.5 rounded-full bg-[#c8f560]" /><span className="h-2.5 w-2.5 rounded-full bg-[#9a83ff]" /></div>
+          {step.code.map((l, i) => <div key={i}><span className="mr-3 select-none text-[#8a84b8]">{String(i + 1).padStart(2, ' ')}</span>{l}</div>)}
         </pre>
       )}
       {step.chart && <Chart chart={step.chart} />}
@@ -587,8 +587,8 @@ function Eliminate({ step, onDone }: { step: Extract<Step, { type: 'eliminate' }
           <AnimatePresence mode="wait">
             {current && (
               <motion.pre key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-ink bg-[#0f241b] p-4 font-mono text-[13px] leading-relaxed text-[#cdeedd]" aria-live="polite">
-                <span className="text-[#f2c14e]">$ {current.title.toLowerCase()}</span>{'\n'}{current.body}
+                className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-ink bg-[#07051a] p-4 font-mono text-[13px] leading-relaxed text-[#e8e4ff]" aria-live="polite">
+                <span className="text-[#c8f560]">$ {current.title.toLowerCase()}</span>{'\n'}{current.body}
               </motion.pre>
             )}
           </AnimatePresence>

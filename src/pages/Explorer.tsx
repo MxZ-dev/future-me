@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import { SlidersHorizontal, X, Bookmark, GitCompareArrows, Compass } from 'lucide-react'
 import { Page, ArrowLink, cx, EmptyState } from '../components/ui'
+import { NumberTicker, SplitReveal, Starfield, Wave, Stagger, StaggerItem, SpotlightCard } from '../components/fx'
 import SearchBox from '../components/SearchBox'
 import CareerCard from '../components/CareerCard'
 import CountryPicker from '../components/CountryPicker'
@@ -51,7 +52,7 @@ export function applyFilters(list: Career[], f: Filters) {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="border-t-2 border-ink/10 pt-4">
-      <legend className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">{title}</legend>
+      <legend className="eyebrow mb-2 text-[11px]">{title}</legend>
       <div className="flex flex-wrap gap-2">{children}</div>
     </fieldset>
   )
@@ -111,7 +112,7 @@ export function Toolbar({ count, sort, setSort, f, update, open, setOpen }: { co
   const active = f.i.length + f.s.length + f.e.length + f.w.length + f.d.length + (f.alt ? 1 : 0)
   return (
     <div className="mb-6 flex flex-wrap items-center gap-3">
-      <button className={cx('btn btn-sm', open ? 'btn-primary' : 'btn-ghost')} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className={cx('btn btn-sm rounded-full', open && 'btn-primary')} aria-expanded={open} onClick={() => setOpen(!open)}>
         <SlidersHorizontal size={16} aria-hidden /> Filters{active ? ` (${active})` : ''}
       </button>
       {active > 0 && <button className="btn btn-sm btn-ghost" onClick={() => update({ i: [], s: [], e: [], w: [], d: [], alt: false })}><X size={16} aria-hidden /> Clear</button>}
@@ -138,58 +139,71 @@ export default function Explorer() {
   const browsing = !f.q.trim() && filtered.length === CAREERS.length
 
   return (
-    <Page title="Career Explorer — 190+ careers" description="Search and filter 190+ careers by interests, skills, education and work style. See what each job is really like, salaries in your country and how to get there." palette="royal">
-      <section className="relative overflow-hidden border-b-2 border-ink bg-tint/40">
-        <div className="dot-grid absolute inset-0 opacity-50" aria-hidden />
-        <div className="relative mx-auto max-w-7xl px-5 pb-12 pt-14 sm:pt-20">
+    <Page title="Career Explorer — 190+ careers" description="Search and filter 190+ careers by interests, skills, education and work style. See what each job is really like, salaries in your country and how to get there.">
+      <section className="dark-band sky-gradient relative z-10 -mt-[76px] pt-[76px]">
+        <div className="absolute inset-0 overflow-hidden"><Starfield /></div>
+        <div className="relative mx-auto max-w-7xl px-5 pb-g4 pt-g5 sm:pt-g6">
           <p className="eyebrow">Career explorer</p>
-          <h1 className="mt-3 max-w-4xl font-display text-5xl font-[900] leading-[.95] tracking-[-.03em] sm:text-7xl">
-            {CAREERS.length} ways to spend <em className="font-[500] text-accent">a working life.</em>
+          <h1 className="mt-g2 max-w-4xl" aria-label={`${CAREERS.length} ways to spend a working life.`}>
+            <span aria-hidden className="display block text-[5.5rem] leading-none sm:text-[9rem]"><NumberTicker value={CAREERS.length} /></span>
+            <span aria-hidden className="mt-1 block font-display text-4xl font-[300] italic tracking-[-.03em] sm:text-6xl">ways to spend <span className="gradient-text font-[600]">a working life.</span></span>
           </h1>
-          <p className="mt-4 max-w-2xl text-lg text-muted">Search by job, subject or anything you enjoy. Nothing here is a final answer — it’s a map to wander.</p>
-          <SearchBox value={f.q} onChange={(q) => update({ q })} className="mt-8 max-w-2xl" />
-          <div className="mt-5 flex flex-wrap gap-3 text-sm">
-            <Link to="/journey/progress" className="inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline"><Bookmark size={15} aria-hidden /> {saved.length} saved</Link>
-            <Link to="/compare" className="inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline"><GitCompareArrows size={15} aria-hidden /> Compare careers</Link>
+          <p className="mt-g3 max-w-2xl text-lg text-ink/85">Search by job, subject or anything you enjoy. It’s a map to wander, not a final answer.</p>
+          <div className="light-band mt-g4 max-w-2xl"><SearchBox value={f.q} onChange={(q) => update({ q })} /></div>
+          <div className="mt-g3 flex flex-wrap gap-2 text-sm">
+            <Link to="/journey/progress" className="inline-flex items-center gap-1.5 rounded-full border border-ink/25 px-3 py-1.5 font-semibold transition-colors hover:bg-ink hover:text-bg"><Bookmark size={15} aria-hidden /> {saved.length} saved</Link>
+            <Link to="/compare" className="inline-flex items-center gap-1.5 rounded-full border border-ink/25 px-3 py-1.5 font-semibold transition-colors hover:bg-ink hover:text-bg"><GitCompareArrows size={15} aria-hidden /> Compare careers</Link>
+            {['animals', 'coding', 'helping people', 'art', 'space'].map((t) => (
+              <button key={t} onClick={() => update({ q: t })} className="rounded-full bg-ink/10 px-3 py-1.5 font-semibold transition-colors hover:bg-accent hover:text-on-accent">“{t}”</button>
+            ))}
           </div>
         </div>
+        <Wave fill="var(--color-cream)" className="relative" />
       </section>
 
       {browsing && (
-        <section className="mx-auto max-w-7xl px-5 pt-12" aria-labelledby="cats">
-          <h2 id="cats" className="font-grotesk text-2xl font-bold">Browse by field</h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mx-auto max-w-7xl px-5 pt-g4" aria-labelledby="cats">
+          <SplitReveal as="h2" text="Browse by *field*" className="display text-4xl sm:text-5xl" />
+          <h2 id="cats" className="sr-only">Browse by field</h2>
+          <Stagger className="mt-g4 grid auto-rows-[minmax(170px,auto)] gap-g2 sm:grid-cols-2 lg:grid-cols-4" gap={0.04}>
             {CATEGORIES.map((c, i) => {
               const Icon = iconFor(c.icon)
+              const big = i === 0 || i === 5 || i === 10
+              const dark = i % 5 === 2
               return (
-                <motion.div key={c.id} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 4) * 0.05 }}>
-                  <Link to={`/careers/c/${c.id}`} className="card card-hover stripe group flex h-full flex-col p-5">
-                    <Icon size={24} aria-hidden className="transition-transform group-hover:-rotate-6" />
-                    <h3 className="mt-3 font-grotesk text-lg font-bold leading-tight">{c.name}</h3>
-                    <p className="mt-1 text-sm text-muted">{c.blurb}</p>
-                    <p className="mt-auto pt-3 font-mono text-xs text-muted">{categoryCounts[c.id] ?? 0} careers</p>
+                <StaggerItem key={c.id} className={cx(big && 'lg:col-span-2')}>
+                  <Link to={`/careers/c/${c.id}`} className="group block h-full rounded-[21px]">
+                    <SpotlightCard className={cx('card card-hover flex h-full flex-col p-g3', dark && 'dark-band', big && 'bg-tint')}>
+                      <div className="flex items-start justify-between">
+                        <span className={cx('grid place-items-center rounded-2xl border-2 border-ink transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110', big ? 'h-16 w-16 bg-primary text-on-primary' : 'h-12 w-12 bg-surface')}><Icon size={big ? 30 : 22} aria-hidden /></span>
+                        <span className="rounded-full border-2 border-ink/15 px-2.5 py-0.5 text-xs font-bold tabular">{categoryCounts[c.id] ?? 0}</span>
+                      </div>
+                      <h3 className={cx('mt-auto pt-g3 font-wide font-[800] leading-tight tracking-[-.02em]', big ? 'text-2xl' : 'text-lg')}>{c.name}</h3>
+                      <p className={cx('mt-1 text-sm text-muted', !big && 'line-clamp-2')}>{c.blurb}</p>
+                    </SpotlightCard>
                   </Link>
-                </motion.div>
+                </StaggerItem>
               )
             })}
-          </div>
+          </Stagger>
         </section>
       )}
 
-      <section className="mx-auto max-w-7xl px-5 py-12" aria-labelledby="all">
-        <h2 id="all" className="mb-5 font-grotesk text-2xl font-bold">{f.q.trim() ? `Results for “${f.q.trim()}”` : 'All careers'}</h2>
+      <section className="mx-auto max-w-7xl px-5 py-g5" aria-labelledby="all">
+        <h2 id="all" className="mb-g3 display text-3xl sm:text-4xl">{f.q.trim() ? `Results for “${f.q.trim()}”` : 'All careers'}</h2>
         <Toolbar count={list.length} sort={sort} setSort={setSort} f={f} update={update} open={open} setOpen={setOpen} />
         <AnimatePresence initial={false}>
           {open && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-              <div className="card-soft mb-8 p-5"><FilterPanel f={f} update={update} /></div>
+              <div className="card mb-g4 p-g3"><FilterPanel f={f} update={update} /></div>
             </motion.div>
           )}
         </AnimatePresence>
         <Results key={`${f.q}|${sort}`} list={list} />
-        <div className="mt-14 card-soft flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center">
-          <p className="flex-1 text-muted"><span className="font-semibold text-ink">Not sure where to start?</span> A 7-minute set of scenarios can suggest careers that fit how you think.</p>
-          <ArrowLink to="/discover">Discover yourself</ArrowLink>
+        <div className="dark-band sky-gradient relative mt-g5 flex flex-col items-start gap-g2 overflow-hidden rounded-[34px] border-2 border-ink p-g4 sm:flex-row sm:items-center">
+          <Starfield density={0.0004} shooting={false} />
+          <p className="relative flex-1 text-lg text-ink/85"><span className="display block text-2xl text-ink">Not sure where to start?</span> A short set of scenarios can suggest careers that fit how you think.</p>
+          <ArrowLink to="/discover" variant="accent" className="relative rounded-full">Discover yourself</ArrowLink>
         </div>
       </section>
     </Page>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowRight, Flame, Target, Telescope, NotebookPen, Compass, Swords, Bookmark, Sparkles, Map, Footprints, CheckCircle2, Circle } from 'lucide-react'
 import { Page, EmptyState, Meter, cx } from '../../components/ui'
+import { Starfield, NumberTicker } from '../../components/fx'
 import { AskButton } from '../../components/Companion'
 import { useStore, getState, type State } from '../../lib/store'
 import { nextStep, streak, week, EVENT_LABEL } from '../../lib/journey'
@@ -49,25 +50,28 @@ export default function Dashboard() {
   const lastRef = s.reflections[0]
   const recent = s.events.slice(0, 6)
   const name = s.settings.name?.split(' ')[0]
+  const xp = s.events.length * 10 + s.missions.length * 40 + s.reflections.length * 25 + s.goals.reduce((n, g) => n + g.steps.filter((x) => x.done).length * 20, 0) + (s.attempts.some((a) => a.finished) ? 60 : 0)
   const isNew = !s.events.length && !s.attempts.length && !s.goals.length
 
   return (
-    <Page title="My Journey" description="Your Future Me dashboard: who you’re becoming, where you are, and your next step." palette="moss">
+    <Page title="My Journey" description="Your Future Me dashboard: who you’re becoming, where you are, and your next step.">
       <div className="space-y-10 px-5 py-8 lg:px-0 lg:py-10">
         {/* 1. Future self */}
-        <section className="relative overflow-hidden rounded-[28px] border-2 border-ink bg-tint/60 p-6 sm:p-10">
-          <div className="orb absolute -right-20 -top-24 h-80 w-80 opacity-70" aria-hidden />
-          <div className="relative max-w-2xl">
-            <p className="font-grotesk text-sm font-semibold text-muted">{greet()}{name ? `, ${name}` : ''}.</p>
+        <section className="dark-band sky-gradient relative overflow-hidden rounded-[34px] border-2 border-ink p-g4 shadow-[6px_6px_0_var(--color-violet)] sm:p-g5">
+          <div className="absolute inset-0" aria-hidden><Starfield /></div>
+          <div className="animate-blob absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,#ff7a3d_0%,transparent_65%)] opacity-50" aria-hidden />
+          <div className="relative grid gap-g4 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-ink/80">{greet()}{name ? `, ${name}` : ''}.</p>
             {s.settings.vision ? (
               <>
                 <h1 className="mt-2 font-display text-3xl font-[400] italic leading-tight sm:text-5xl">“{s.settings.vision.length > 140 ? `${s.settings.vision.slice(0, 140)}…` : s.settings.vision}”</h1>
-                <p className="mt-3 text-sm text-muted">The person you’re becoming. <Link to="/journey/vision" className="font-semibold text-ink underline underline-offset-4">Edit</Link></p>
+                <p className="mt-3 text-sm text-ink/80">The person you’re becoming. <Link to="/journey/vision" className="font-semibold text-ink underline underline-offset-4">Edit</Link></p>
               </>
             ) : (
               <>
-                <h1 className="mt-2 font-display text-4xl font-[900] leading-[.95] tracking-[-.03em] sm:text-6xl">Who are you <em className="font-[400]">becoming?</em></h1>
-                <p className="mt-3 text-muted">Start imagining the person you want to become — it doesn’t need a job title.</p>
+                <h1 className="mt-2 display text-4xl leading-[.95] sm:text-6xl">Who are you <em className="font-display font-[400] normal-case gradient-text">becoming?</em></h1>
+                <p className="mt-3 text-ink/80">Start imagining the person you want to become — it doesn’t need a job title.</p>
               </>
             )}
             <div className="mt-6 flex flex-wrap gap-3">
@@ -75,15 +79,17 @@ export default function Dashboard() {
               {!s.settings.vision && <Link to="/journey/vision" className="btn btn-ghost"><Telescope size={18} aria-hidden /> Write your vision</Link>}
             </div>
           </div>
+          <LevelCard xp={xp} streak={st.count} />
+          </div>
         </section>
 
         {/* 2. Next step */}
         <section id="next" aria-labelledby="next-h" className="scroll-mt-32">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card stripe flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent text-on-accent"><Footprints size={26} aria-hidden /></span>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card shine-border flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
+            <motion.span animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }} className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-accent text-on-accent shadow-brut"><Footprints size={26} aria-hidden /></motion.span>
             <div className="flex-1">
-              <p id="next-h" className="font-mono text-[11px] uppercase tracking-[.2em] text-muted">Your next step{step.goal ? ` · ${step.goal}` : ''}</p>
-              <p className="mt-1 font-grotesk text-2xl font-bold leading-tight">{step.title}</p>
+              <p id="next-h" className="eyebrow text-[11px]">Your next step{step.goal ? ` · ${step.goal}` : ''}</p>
+              <p className="mt-1 font-wide text-2xl font-[800] leading-tight tracking-[-.02em]">{step.title}</p>
               <p className="mt-1 text-muted">{step.why}</p>
             </div>
             {step.goalId && step.stepId ? (
@@ -140,7 +146,7 @@ export default function Dashboard() {
           </section>
 
           {/* 5. Streak */}
-          <section aria-labelledby="streak-h" data-palette="marine" className="rounded-[22px] border-2 border-ink bg-bg p-5 text-ink">
+          <section aria-labelledby="streak-h" className="rounded-[22px] border-2 border-ink bg-bg p-5 text-ink">
             <div className="flex items-center gap-4">
               <motion.span animate={st.today ? { scale: [1, 1.12, 1] } : {}} transition={{ repeat: Infinity, duration: 2.4 }} className={cx('grid h-14 w-14 place-items-center rounded-2xl', st.count ? 'bg-accent text-on-accent' : 'bg-soft text-muted')}><Flame size={28} aria-hidden /></motion.span>
               <div>
@@ -189,7 +195,7 @@ export default function Dashboard() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           {/* 6. Reflection */}
-          <section data-palette="coffee" className="tex-grain rounded-[22px] border-2 border-ink bg-bg p-6 text-ink" aria-labelledby="ref-h">
+          <section className="tex-grain rounded-[22px] border-2 border-ink bg-bg p-6 text-ink" aria-labelledby="ref-h">
             <p className="font-mono text-[11px] uppercase tracking-[.2em] text-muted">Reflection</p>
             <h2 id="ref-h" className="mt-2 font-display text-2xl font-[500] italic leading-snug">{promptOfDay()}</h2>
             {lastRef && <p className="mt-4 border-l-4 border-accent pl-3 text-sm text-muted">Last time: “{lastRef.text.slice(0, 140)}{lastRef.text.length > 140 ? '…' : ''}”</p>}
@@ -222,5 +228,25 @@ export default function Dashboard() {
         </div>
       </div>
     </Page>
+  )
+}
+
+const LEVELS = ['Stargazer', 'Explorer', 'Trailblazer', 'Navigator', 'Pathfinder', 'Future-builder']
+function LevelCard({ xp, streak }: { xp: number; streak: number }) {
+  const per = 200
+  const lvl = Math.min(LEVELS.length - 1, Math.floor(xp / per))
+  const into = lvl === LEVELS.length - 1 ? per : xp - lvl * per
+  return (
+    <div className="w-full rounded-[21px] border-2 border-ink/30 bg-white/5 p-g3 backdrop-blur lg:w-72">
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] font-bold uppercase tracking-[.2em] text-ink/70">Level {lvl + 1}</p>
+        <p className="flex items-center gap-1 text-sm font-bold"><motion.span animate={{ scale: [1, 1.18, 1], rotate: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} className="inline-grid"><Flame size={18} className="text-sunrise" aria-hidden /></motion.span><NumberTicker value={streak} /> day{streak === 1 ? '' : 's'}</p>
+      </div>
+      <p className="mt-1 font-wide text-xl font-[900] uppercase tracking-[-.01em]">{LEVELS[lvl]}</p>
+      <div className="mt-g2 h-3 overflow-hidden rounded-full border-2 border-ink/40 bg-white/10" role="progressbar" aria-label="Experience to next level" aria-valuemin={0} aria-valuemax={per} aria-valuenow={into}>
+        <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#c8f560,#ff7a3d)]" initial={{ width: 0 }} animate={{ width: `${(into / per) * 100}%` }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
+      </div>
+      <p className="mt-2 text-xs text-ink/70"><NumberTicker value={xp} /> XP · earned by exploring, trying and reflecting</p>
+    </div>
   )
 }

@@ -14,7 +14,7 @@ function setTag(selector: string, attr: string, value: string) {
   el.setAttribute(attr, value)
 }
 
-/** Per-route title, description, social preview and page palette. */
+/** Per-route title, description, social preview and (for missions) dark mode. */
 export function useMeta({ title, description, image, palette }: Meta) {
   useEffect(() => {
     const full = title === SITE ? `${SITE} — Meet the person you're becoming` : `${title} · ${SITE}`
@@ -26,10 +26,10 @@ export function useMeta({ title, description, image, palette }: Meta) {
     setTag('meta[property="og:title"]', 'content', full)
     setTag('meta[property="og:image"]', 'content', image ?? '/og/default.png')
     setTag('meta[property="og:url"]', 'content', location.href)
-    if (palette) {
-      document.documentElement.dataset.palette = palette
-      const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
-      setTag('meta[name="theme-color"]', 'content', bg || '#F4FAFF')
-    }
+    // One brand palette site-wide; only missions switch to the dark "mission mode".
+    const mission = palette === 'mission'
+    if (mission) document.documentElement.dataset.mode = 'mission'
+    else delete document.documentElement.dataset.mode
+    setTag('meta[name="theme-color"]', 'content', mission ? '#0e0b2b' : '#fbf7ee')
   }, [title, description, image, palette])
 }

@@ -16,7 +16,7 @@ export default function FeedbackButton({ dark, label = 'Feedback / report a prob
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button onClick={() => setOpen(true)} className={cx('btn btn-sm', dark && 'border-bg bg-transparent text-bg shadow-none hover:shadow-none')}>
+      <button onClick={() => setOpen(true)} className={cx('btn btn-sm', dark && 'border-ink bg-transparent text-ink shadow-none hover:shadow-none')}>
         <MessageSquareWarning size={16} aria-hidden /> {label}
       </button>
       <AnimatePresence>{open && <FeedbackDialog onClose={() => setOpen(false)} />}</AnimatePresence>

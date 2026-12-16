@@ -28,7 +28,7 @@ export default function Progress() {
   const maxSkill = Math.max(1, ...skills.map(([, n]) => n))
 
   return (
-    <Page title="Progress" description="Your profile chart, saved careers, missions and roadmaps." palette="marine">
+    <Page title="Progress" description="Your profile chart, saved careers, missions and roadmaps.">
       <div className="space-y-12 px-5 py-8 lg:px-0 lg:py-10">
         <header>
           <p className="eyebrow">Progress</p>

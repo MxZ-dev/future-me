@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowLeft, Check, KeyRound, Loader2, Mail, ShieldCheck, Sparkles } from 'lucide-react'
 import { Page, cx, toast } from '../components/ui'
+import { Starfield } from '../components/fx'
 import { actions, useAuth, useStore, type AgeBand } from '../lib/store'
 
 type Mode = 'signin' | 'signup' | 'reset' | 'update'
@@ -93,19 +94,22 @@ export default function Auth({ mode }: { mode: Mode }) {
 
   const [small, big] = TITLES[mode]
   return (
-    <Page title={mode === 'signup' ? 'Create an account' : mode === 'signin' ? 'Sign in' : mode === 'reset' ? 'Reset password' : 'New password'} description="Sign in to save your Future Me journey across devices." palette="violet">
+    <Page title={mode === 'signup' ? 'Create an account' : mode === 'signin' ? 'Sign in' : mode === 'reset' ? 'Reset password' : 'New password'} description="Sign in to save your Future Me journey across devices.">
       <section className="mx-auto grid max-w-6xl items-start gap-10 px-5 py-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:py-20">
-        <div className="lg:sticky lg:top-28">
-          <h1 className="leading-[.9]">
-            <span className="block font-grotesk text-2xl font-medium sm:text-3xl">{small}</span>
-            <span className="block font-display text-7xl font-[900] italic tracking-[-.04em] sm:text-8xl">{big}</span>
+        <div className="dark-band sky-gradient relative overflow-hidden rounded-[34px] border-2 border-ink p-g4 shadow-[6px_6px_0_var(--color-violet)] sm:p-g5 lg:sticky lg:top-28">
+          <div className="absolute inset-0" aria-hidden><Starfield /></div>
+          <div className="relative">
+          <h1 className="leading-[.95]">
+            <span className="block text-2xl font-medium text-ink/80 sm:text-3xl">{small}</span>
+            <span className="display block text-5xl gradient-text sm:text-7xl">{big}</span>
           </h1>
-          <ul className="mt-8 space-y-3 text-muted">
+          <ul className="mt-8 space-y-3 text-ink/85">
             {['Keep your profile, goals and reflections on any device', 'Talk things through with the AI companion', 'Your journey stays private — no public profile, ever'].map((t) => (
-              <li key={t} className="flex items-start gap-2"><Check size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden />{t}</li>
+              <li key={t} className="flex items-start gap-2"><Check size={18} className="mt-0.5 shrink-0 text-lime" aria-hidden />{t}</li>
             ))}
           </ul>
-          <p className="mt-6 text-sm text-muted">An account is optional. Everything works as a guest — it just stays on this device.</p>
+          <p className="mt-6 text-sm text-ink/70">An account is optional. Everything works as a guest — it just stays on this device.</p>
+          </div>
         </div>
 
         <motion.div layout className="card p-6 sm:p-8">
@@ -140,7 +144,7 @@ export default function Auth({ mode }: { mode: Mode }) {
               )}
               {under13 ? (
                 <div className="rounded-2xl border-2 border-ink bg-tint/60 p-5" role="status">
-                  <p className="flex items-center gap-2 font-grotesk font-bold"><ShieldCheck size={18} aria-hidden /> You can use everything as a guest</p>
+                  <p className="flex items-center gap-2 font-bold"><ShieldCheck size={18} aria-hidden /> You can use everything as a guest</p>
                   <p className="mt-2 text-sm">Accounts are for ages 13 and up, to keep things safe. As a guest you can take the quiz, try missions, build goals and track your journey — it’s all saved on this device.</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Link to="/discover" className="btn btn-primary btn-sm"><Sparkles size={16} aria-hidden /> Start discovering</Link>

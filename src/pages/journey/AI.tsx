@@ -7,7 +7,7 @@ import { actions, getState } from '../../lib/store'
 export default function AI() {
   const chat = useCompanionChat()
   return (
-    <Page title="AI companion" description="A guide that helps you turn a vision into small, real steps." palette="moss">
+    <Page title="AI companion" description="A guide that helps you turn a vision into small, real steps.">
       <div className="space-y-6 px-5 py-8 lg:px-0 lg:py-10">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>

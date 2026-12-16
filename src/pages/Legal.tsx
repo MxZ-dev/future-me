@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { ScrollProgress } from '../components/fx'
 import { Page } from '../components/ui'
 
 type Section = { h: string; p: ReactNode[] }
@@ -60,12 +61,13 @@ export default function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
   const privacy = kind === 'privacy'
   const sections = privacy ? PRIVACY : TERMS
   return (
-    <Page title={privacy ? 'Privacy' : 'Terms'} description={privacy ? 'How Future Me handles your information, in plain language.' : 'The simple terms for using Future Me.'} palette="sand">
+    <Page title={privacy ? 'Privacy' : 'Terms'} description={privacy ? 'How Future Me handles your information, in plain language.' : 'The simple terms for using Future Me.'}>
+      <ScrollProgress />
       <article className="mx-auto max-w-3xl px-5 py-12 sm:px-6 lg:py-16">
         <p className="eyebrow">Last updated {UPDATED}</p>
         <h1 className="mt-3 leading-[.92]">
-          <span className="block font-grotesk text-2xl font-medium">{privacy ? 'Your information,' : 'The rules,'}</span>
-          <span className="block font-display text-6xl font-[900] italic tracking-tight sm:text-7xl">{privacy ? 'plainly.' : 'simply.'}</span>
+          <span className="block text-2xl font-medium text-muted">{privacy ? 'Your information,' : 'The rules,'}</span>
+          <span className="display block text-5xl gradient-text sm:text-7xl">{privacy ? 'plainly.' : 'simply.'}</span>
         </h1>
         <nav className="mt-6 flex gap-2" aria-label="Legal pages">
           <Link to="/privacy" className={privacy ? 'chip chip-on' : 'chip'} aria-current={privacy ? 'page' : undefined}>Privacy</Link>
@@ -73,8 +75,8 @@ export default function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
         </nav>
         <div className="mt-10 space-y-10">
           {sections.map((s) => (
-            <section key={s.h} className="stripe">
-              <h2 className="font-grotesk text-xl font-bold">{s.h}</h2>
+            <section key={s.h} className="card p-g4">
+              <h2 className="font-wide text-xl font-[800] tracking-[-.02em]">{s.h}</h2>
               {s.p.map((x, i) => <p key={i} className="mt-3 leading-relaxed text-muted">{x}</p>)}
             </section>
           ))}
