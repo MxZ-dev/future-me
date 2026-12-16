@@ -216,7 +216,7 @@ export default function Roadmap({ career }: { career: Career }) {
 
         {now && (
           <div className="mt-g5">
-            <h3 className="display text-3xl">What can I do <span className="text-lime">right now?</span></h3>
+            <h3 className="display text-3xl">What can I do <span className="gradient-text">right now?</span></h3>
             <p className="mt-1 text-muted">Small, real steps. Tick them off — they count towards your exploration streak.</p>
             <ul className="mt-5 grid gap-4 md:grid-cols-3">
               {([['today', 'Today', now.today, Sun], ['week', 'This week', now.week, CalendarDays], ['month', 'This month', now.month, CalendarCheck]] as const).map(([id, label, text, I]) => {

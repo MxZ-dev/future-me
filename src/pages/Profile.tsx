@@ -93,7 +93,7 @@ export default function Profile() {
             <p className="mt-g3 max-w-xl text-lg text-ink/85">{res.archetype.blurb}</p>
             <p className="mt-g3 flex items-start gap-2 rounded-2xl border border-ink/25 bg-ink/5 p-g2 text-sm"><Info size={18} aria-hidden className="mt-0.5 shrink-0 text-accent" /><span><strong>Suggestions, not predictions.</strong> This is how you answered today. People change — that’s the point.</span></p>
           </div>
-          <div className="relative rounded-[34px] border-2 border-ink/20 bg-surface/60 p-g3 backdrop-blur glow-ring"><Radar r={res.riasec} compare={prev?.result?.riasec} /></div>
+          <div className="relative rounded-[34px] border-2 border-ink bg-surface shadow-brut p-g3  glow-ring"><Radar r={res.riasec} compare={prev?.result?.riasec} /></div>
         </div>
         <Wave fill="var(--color-cream)" />
       </section>
@@ -260,14 +260,14 @@ function Constellation({ items }: { items: { slug: string; name: string; fit: nu
           <motion.path key={n.slug} d={`M${cx0},${cy0} Q${(cx0 + n.x) / 2},${(cy0 + n.y) / 2 - 40} ${n.x},${n.y}`} fill="none" stroke="url(#beam)" strokeWidth={2} strokeDasharray="1 0"
             initial={{ pathLength: 0, opacity: 0 }} whileInView={{ pathLength: 1, opacity: 0.8 }} viewport={{ once: true }} transition={{ duration: 1.1, delay: 0.2 + i * 0.1, ease: EASE }} />
         ))}
-        <circle cx={cx0} cy={cy0} r={40} fill="#6c4bff" stroke="#fbf7ee" strokeWidth={3} />
+        <circle cx={cx0} cy={cy0} r={40} fill="#6c4bff" stroke="#0e0b2b" strokeWidth={3} />
         <circle cx={cx0} cy={cy0} r={56} fill="none" stroke="#9a83ff" strokeOpacity=".4" strokeWidth={2}><animate attributeName="r" values="46;66;46" dur="3s" repeatCount="indefinite" /><animate attributeName="stroke-opacity" values=".6;0;.6" dur="3s" repeatCount="indefinite" /></circle>
         <text x={cx0} y={cy0 + 6} textAnchor="middle" fill="#fff" fontSize="18" fontWeight="900" fontFamily="Unbounded">YOU</text>
         {nodes.map((n, i) => (
           <motion.g key={n.slug} initial={{ opacity: 0, scale: 0.5 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.7 + i * 0.1, type: 'spring' }} style={{ transformOrigin: `${n.x}px ${n.y}px` }}>
             <a href={`/careers/${n.slug}`} onClick={(e) => { e.preventDefault(); navigate(`/careers/${n.slug}`) }} className="cursor-pointer" aria-label={`${n.name}, ${n.fit}% fit`}>
-              <circle cx={n.x} cy={n.y} r={9 + n.fit / 14} fill={i === 0 ? '#c8f560' : '#fbf7ee'} stroke="#0e0b2b" strokeWidth={2} />
-              <text x={n.x} y={n.y + (n.y > cy0 ? 34 : -22)} textAnchor="middle" fill="#fbf7ee" fontSize="14" fontWeight="700">{n.name.length > 24 ? n.name.slice(0, 22) + '…' : n.name}</text>
+              <circle cx={n.x} cy={n.y} r={9 + n.fit / 14} fill={i === 0 ? '#c8f560' : '#ffffff'} stroke="#0e0b2b" strokeWidth={2} />
+              <text x={n.x} y={n.y + (n.y > cy0 ? 34 : -22)} textAnchor="middle" fill="#0e0b2b" fontSize="14" fontWeight="700">{n.name.length > 24 ? n.name.slice(0, 22) + '…' : n.name}</text>
               <text x={n.x} y={n.y + (n.y > cy0 ? 52 : -40)} textAnchor="middle" fill="#ff9a66" fontSize="12" fontWeight="800">{n.fit}%</text>
             </a>
           </motion.g>

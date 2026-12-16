@@ -37,31 +37,32 @@
   --shadow-brut: 4px 4px 0 0 var(--shadow-c);
   --shadow-brut-lg: 8px 8px 0 0 var(--shadow-c);
   --shadow-soft: 0 1px 2px rgb(14 11 43 / 0.05), 0 13px 34px -13px rgb(14 11 43 / 0.25);
-  --shadow-glow: 0 0 0 1px rgb(108 75 255 / .25), 0 21px 55px -21px rgb(108 75 255 / .65);
+  --shadow-glow: 6px 6px 0 0 #0e0b2b;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ---------- Brand: "Night to Daybreak" — one palette for the whole site ----------
    60% cream · 30% midnight · 10% violet + sunrise · lime only for wins/streaks */
 :root {
+  --hl: #c8f560;
   --bg: #fbf7ee; --surface: #ffffff; --tint: #ebe5ff; --soft: #f3eee2;
   --ink: #0e0b2b; --muted: #4a4766; --line: #0e0b2b; --shadow-c: #0e0b2b;
   --primary: #6c4bff; --on-primary: #ffffff; --accent: #ff7a3d; --on-accent: #0e0b2b;
   --accent-text: #b8420b; --lime: #c8f560;
   color-scheme: light;
 }
-/* Midnight bands: same palette, flipped. */
+/* Pop bands: bright, sunny sections with ink outlines (replaces the old night-sky bands). */
 .dark-band, [data-mode="mission"] {
-  --bg: #0e0b2b; --surface: #1a1545; --tint: #2b2468; --soft: #211b52;
-  --ink: #fbf7ee; --muted: #bdb7e0; --line: #fbf7ee; --shadow-c: #6c4bff;
-  --primary: #9a83ff; --on-primary: #0e0b2b; --accent: #ff7a3d; --on-accent: #0e0b2b;
-  --accent-text: #ff9a66;
+  --bg: #e4dcff; --surface: #ffffff; --tint: #f3efff; --soft: #efe9ff;
+  --ink: #0e0b2b; --muted: #3f3a63; --line: #0e0b2b; --shadow-c: #0e0b2b;
+  --primary: #6c4bff; --on-primary: #ffffff; --accent: #ff7a3d; --on-accent: #0e0b2b;
+  --accent-text: #a63a08; --hl: #c8f560;
   --shadow-brut: 4px 4px 0 0 var(--shadow-c); --shadow-brut-lg: 8px 8px 0 0 var(--shadow-c);
-  color-scheme: dark;
+  color-scheme: light;
   background-color: var(--bg); color: var(--ink);
 }
-[data-mode="mission"] { --shadow-c: #c8f560; --primary: #c8f560; --on-primary: #0e0b2b; --shadow-brut: 4px 4px 0 0 #c8f560; --shadow-brut-lg: 8px 8px 0 0 #c8f560; }
-[data-mode="mission"] .dark-band { --shadow-c: #c8f560; }
+[data-mode="mission"] { --bg: #f1ffd0; --tint: #f8ffe6; --soft: #e9fbbf; --hl: #ffd84a; }
+[data-mode="mission"] .dark-band { --bg: #e2fba6; }
 .light-band {
   --bg: #fbf7ee; --surface: #ffffff; --tint: #ebe5ff; --soft: #f3eee2;
   --ink: #0e0b2b; --muted: #4a4766; --line: #0e0b2b; --shadow-c: #0e0b2b;
@@ -171,16 +172,18 @@ img, svg { max-width: 100%; }
 
   /* Display type: one huge word, the rest small */
   .display { font-family: var(--font-wide); font-weight: 900; letter-spacing: -.045em; line-height: .92; text-transform: uppercase; }
+  /* Highlighter-pen emphasis (was a gradient fill) */
   .gradient-text {
-    background: linear-gradient(100deg, var(--primary) 10%, var(--accent) 90%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+    color: var(--ink); padding: 0 .08em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background: linear-gradient(transparent 55%, var(--hl) 55%, var(--hl) 92%, transparent 92%);
   }
   .glow-ring { box-shadow: var(--shadow-glow); }
   .sky-gradient {
     background:
-      radial-gradient(120% 80% at 50% 120%, rgb(255 122 61 / .55) 0%, rgb(255 122 61 / 0) 55%),
-      radial-gradient(90% 70% at 85% 0%, rgb(108 75 255 / .55) 0%, rgb(108 75 255 / 0) 60%),
-      #0e0b2b;
+      radial-gradient(color-mix(in oklab, var(--ink) 18%, transparent) 1.3px, transparent 1.4px) 0 0 / 22px 22px,
+      radial-gradient(45% 55% at 92% 8%, rgb(255 216 74 / .75) 0%, rgb(255 216 74 / 0) 70%),
+      radial-gradient(40% 50% at 4% 96%, rgb(255 122 61 / .35) 0%, rgb(255 122 61 / 0) 70%),
+      var(--bg);
   }
   .daybreak {
     background:
@@ -226,8 +229,8 @@ img, svg { max-width: 100%; }
   }
   .pixel-grid {
     background-image:
-      linear-gradient(color-mix(in oklab, #ffffff 7%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in oklab, #ffffff 7%, transparent) 1px, transparent 1px);
+      linear-gradient(color-mix(in oklab, var(--ink) 8%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--ink) 8%, transparent) 1px, transparent 1px);
     background-size: 24px 24px;
   }
   .orb {
@@ -272,3 +275,4 @@ img, svg { max-width: 100%; }
 .fm-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); box-shadow: 3px 3px 0 var(--shadow-c); }
 
 @keyframes dash { to { stroke-dashoffset: -440; } }
+@keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }

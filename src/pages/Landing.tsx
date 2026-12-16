@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { gsap } from 'gsap'
@@ -13,7 +13,6 @@ import { getLenis } from '../components/Layout'
 import { useStore } from '../lib/store'
 import { Magnetic, Marquee, NumberTicker, Orbit, Reveal, SplitReveal, SpotlightCard, Stagger, StaggerItem, Starfield, TiltCard, Wave, EASE } from '../components/fx'
 
-const FutureOrb = lazy(() => import('../components/FutureOrb'))
 gsap.registerPlugin(ScrollTrigger)
 
 const FUTURES = ['pilot', 'vet', 'game dev', 'lawyer', 'designer', 'scientist', 'chef', 'founder', 'doctor', 'teacher']
@@ -43,20 +42,6 @@ const STORY = [
   { icon: Sprout, n: '05', title: 'Grow', body: 'Reflect, update the picture. You’re allowed to change.' },
 ]
 
-function useCanRender3D() {
-  const [ok, setOk] = useState(false)
-  useEffect(() => {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const canvas = document.createElement('canvas')
-    const gl = !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-    if (!reduce && gl && !saveData && matchMedia('(min-width: 768px)').matches) {
-      const id = window.setTimeout(() => setOk(true), 250)
-      return () => window.clearTimeout(id)
-    }
-  }, [])
-  return ok
-}
 
 function useCycle(n: number, ms: number) {
   const [i, setI] = useState(0)
@@ -70,7 +55,6 @@ function useCycle(n: number, ms: number) {
 }
 
 export default function Landing() {
-  const show3D = useCanRender3D()
   const started = useStore((s) => s.attempts.length + s.saved.length + s.missions.length > 0)
   const name = useStore((s) => s.settings.name)
   const storyRef = useRef<HTMLElement>(null)
@@ -108,7 +92,7 @@ export default function Landing() {
 
   return (
     <Page title="Future Me" description="Explore careers, try real tasks and build a path that fits you. A free career-discovery space for students.">
-      {/* HERO — the night sky you're heading into */}
+      {/* HERO */}
       <section className="hero dark-band sky-gradient relative -mt-[76px] overflow-hidden pt-[76px]">
         <Starfield />
         <div className="relative mx-auto grid max-w-7xl items-center gap-g4 px-5 pb-g5 pt-g5 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-g6 lg:pt-g6">
@@ -150,22 +134,20 @@ export default function Landing() {
               </Magnetic>
             </motion.div>
             <ul className="mt-g4 flex flex-wrap gap-x-g3 gap-y-2 text-sm font-medium text-ink/85">
-              {['Free forever', 'No sign-up needed', 'Made for ages 12+'].map((t) => <li key={t} className="flex items-center gap-1.5"><Check size={15} className="text-lime" aria-hidden />{t}</li>)}
+              {['Free forever', 'No sign-up needed', 'Made for ages 12+'].map((t) => <li key={t} className="flex items-center gap-1.5"><Check size={15} className="text-primary" aria-hidden />{t}</li>)}
             </ul>
           </div>
 
           <div className="relative mx-auto aspect-square w-full max-w-[540px] text-ink">
-            <div className="orb inset-[18%] bg-violet/50" aria-hidden />
-            <div className="orb bottom-[12%] right-[14%] h-1/3 w-1/3 bg-sunrise/40" aria-hidden />
             <Orbit icons={[Code2, Stethoscope, Palette, Scale, Plane]} radius={225} duration={46} className="hidden sm:block" />
             <Orbit icons={[Microscope, Rocket, Music, Leaf, Calculator]} radius={150} duration={34} reverse size={38} className="hidden sm:block" />
             <div className="absolute inset-[22%]">
-              {show3D ? <Suspense fallback={<StaticOrb />}><FutureOrb /></Suspense> : <StaticOrb />}
+              <StaticOrb />
             </div>
             <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1, rotate: -6 }} transition={{ delay: 0.9, type: 'spring' }}
-              className="light-band absolute bottom-[8%] left-[4%] rounded-xl border-2 border-night bg-cream px-3 py-1.5 text-sm font-bold shadow-[3px_3px_0_var(--color-violet)]">future you ✦</motion.span>
+              className="absolute bottom-[8%] left-[4%] rounded-xl border-2 border-night bg-white px-3 py-1.5 text-sm font-bold shadow-[3px_3px_0_var(--color-night)]">future you!</motion.span>
             <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1, rotate: 5 }} transition={{ delay: 1.05, type: 'spring' }}
-              className="absolute right-[2%] top-[10%] rounded-xl border-2 border-night bg-sunrise px-3 py-1.5 text-sm font-bold text-night shadow-[3px_3px_0_var(--color-cream)]">many paths</motion.span>
+              className="absolute right-[2%] top-[10%] rounded-xl border-2 border-night bg-sunrise px-3 py-1.5 text-sm font-bold text-night shadow-[3px_3px_0_var(--color-night)]">many paths</motion.span>
           </div>
         </div>
         <Wave fill="var(--color-cream)" />
@@ -209,8 +191,8 @@ export default function Landing() {
             <p className="mt-g3 max-w-sm text-muted">Nobody finds their thing in one go. Notice, try, adjust — again and again.</p>
           </div>
           {STORY.map((s, i) => (
-            <article key={s.n} className="story-card group relative flex flex-col overflow-hidden rounded-[34px] border-2 border-ink/20 bg-surface/70 p-g4 backdrop-blur lg:h-[62vh] lg:w-[360px] lg:shrink-0">
-              <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 font-wide text-[11rem] font-[900] leading-none text-ink/[.06]">{s.n}</span>
+            <article key={s.n} className="story-card group relative flex flex-col overflow-hidden rounded-[34px] border-2 border-ink bg-surface shadow-brut p-g4  lg:h-[62vh] lg:w-[360px] lg:shrink-0">
+              <span aria-hidden data-n={s.n} className="pointer-events-none absolute -right-6 -top-10 font-wide text-[11rem] font-[900] leading-none text-ink/[.06] before:content-[attr(data-n)]" />
               <div aria-hidden className="story-icon relative grid h-g6 w-g6 place-items-center rounded-[28px] border-2 border-ink" style={{ background: i % 2 ? 'var(--color-sunrise)' : 'var(--color-violet)', color: i % 2 ? 'var(--color-night)' : 'white' }}>
                 <s.icon size={38} strokeWidth={2.2} />
               </div>
@@ -308,12 +290,22 @@ function RibbonChip({ slug, label }: { slug: string; label: string }) {
   )
 }
 
+/** Flat sticker character: "future you", bobbing and blinking. */
 function StaticOrb() {
   return (
-    <div className="absolute inset-[6%] animate-float rounded-full border-2 border-night" aria-hidden
-      style={{ background: 'radial-gradient(circle at 32% 28%, #ffffff 0%, #c9bcff 20%, #7b5cff 55%, #3a24b8 100%)', boxShadow: 'inset -18px -24px 40px rgb(14 11 43 / .35), 0 30px 80px -20px rgb(108 75 255 / .8)' }}>
-      <span className="absolute -right-3 top-1/4 h-8 w-8 rounded-full border-2 border-night bg-sunrise" />
-      <span className="absolute bottom-2 left-6 h-5 w-5 rounded-full border-2 border-night bg-lime" />
+    <div className="absolute inset-[4%] animate-float" aria-hidden>
+      <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible">
+        <path d="M100 14c30 0 46 10 62 28s26 38 22 66-16 46-38 60-50 20-74 8-40-30-48-56 0-50 14-70 32-36 62-36z" fill="#0e0b2b" transform="translate(7 7)" />
+        <path d="M100 14c30 0 46 10 62 28s26 38 22 66-16 46-38 60-50 20-74 8-40-30-48-56 0-50 14-70 32-36 62-36z" fill="#c8f560" stroke="#0e0b2b" strokeWidth="4" />
+        <g className="origin-center animate-[blink_4.5s_infinite]" style={{ transformBox: 'fill-box' }}>
+          <ellipse cx="78" cy="92" rx="9" ry="13" fill="#0e0b2b" />
+          <ellipse cx="124" cy="92" rx="9" ry="13" fill="#0e0b2b" />
+        </g>
+        <circle cx="81" cy="87" r="3" fill="#fff" /><circle cx="127" cy="87" r="3" fill="#fff" />
+        <path d="M76 124q25 22 50 0" fill="none" stroke="#0e0b2b" strokeWidth="5" strokeLinecap="round" />
+        <circle cx="60" cy="116" r="9" fill="#ff8fc7" opacity=".8" /><circle cx="142" cy="116" r="9" fill="#ff8fc7" opacity=".8" />
+        <path d="M150 30l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#ffd84a" stroke="#0e0b2b" strokeWidth="3" strokeLinejoin="round" />
+      </svg>
     </div>
   )
 }
@@ -335,7 +327,7 @@ function QuizTile() {
     <TileShell label="Discover yourself" className="bg-primary text-on-primary">
       <div className="flex items-center justify-between">
         <span className="grid h-12 w-12 place-items-center rounded-2xl border-2 border-current"><Sparkles size={22} aria-hidden /></span>
-        <span className="rounded-full bg-night/35 px-3 py-1 text-xs font-bold uppercase tracking-wider">Try one question</span>
+        <span className="rounded-full bg-white px-3 py-1 text-xs text-night border-2 border-night font-bold uppercase tracking-wider">Try one question</span>
       </div>
       <h3 className="mt-g3 display text-3xl">Find what fits</h3>
       <p className="mt-g2 font-semibold">It’s a free Saturday. You’d rather…</p>
@@ -343,7 +335,7 @@ function QuizTile() {
         {QUIZ.map((q, i) => (
           <button key={q.label} onClick={() => setPick(i)} aria-pressed={pick === i}
             className={cx('flex items-center gap-3 rounded-xl border-2 px-3 py-2 text-left text-sm font-semibold transition-all',
-              pick === i ? 'border-night bg-cream text-night shadow-[3px_3px_0_var(--color-night)]' : 'border-white/40 hover:border-white hover:bg-white/10')}>
+              pick === i ? 'border-night bg-cream text-night shadow-[3px_3px_0_var(--color-night)]' : 'border-night/50 hover:border-night hover:bg-white/60')}>
             <q.icon size={17} aria-hidden className="shrink-0" />{q.label}
           </button>
         ))}
@@ -394,19 +386,19 @@ function TryTile() {
   return (
     <TileShell label="Try a career" className="dark-band">
       <div className="flex items-center justify-between">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl border-2 border-lime text-lime"><Swords size={22} aria-hidden /></span>
-        <span className="font-pixel text-xs uppercase text-lime">48 missions</span>
+        <span className="grid h-12 w-12 place-items-center rounded-2xl border-2 border-ink bg-lime text-night shadow-[3px_3px_0_var(--color-night)]"><Swords size={22} aria-hidden /></span>
+        <span className="font-pixel text-xs uppercase text-accent">48 missions</span>
       </div>
       <h3 className="mt-g3 display text-3xl">Try a job for <span className="text-accent">10 min</span></h3>
-      <div className="mt-g3 rounded-xl border-2 border-ink/20 bg-black/40 p-g2 font-mono text-[13px]" aria-hidden>
+      <div className="mt-g3 rounded-xl border-2 border-ink bg-night p-g2 font-mono text-cream text-[13px]" aria-hidden>
         <div className="mb-2 flex gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sunrise" /><span className="h-2.5 w-2.5 rounded-full bg-[#f2c14e]" /><span className="h-2.5 w-2.5 rounded-full bg-lime" /></div>
-        <p className="text-muted">$ future-me play</p>
+        <p className="text-cream/70">$ future-me play</p>
         <AnimatePresence mode="wait">
           <motion.p key={line} className="text-lime" initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: 'linear' }}>
             &gt; {MISSION_LINES[line]}
           </motion.p>
         </AnimatePresence>
-        <p className="mt-1 text-muted">loading mission<span className="animate-pulse">_</span></p>
+        <p className="mt-1 text-cream/70">loading mission<span className="animate-pulse">_</span></p>
       </div>
       <p className="mt-g3 text-muted">Argue a case, debug a game, plan a flight. Feel the work before you decide anything.</p>
       <Link to="/try" className="btn btn-sm mt-auto w-fit rounded-full border-lime bg-lime text-night">Pick a mission <ArrowRight size={16} aria-hidden /></Link>

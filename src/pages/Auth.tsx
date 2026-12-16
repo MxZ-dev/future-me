@@ -105,7 +105,7 @@ export default function Auth({ mode }: { mode: Mode }) {
           </h1>
           <ul className="mt-8 space-y-3 text-ink/85">
             {['Keep your profile, goals and reflections on any device', 'Talk things through with the AI companion', 'Your journey stays private — no public profile, ever'].map((t) => (
-              <li key={t} className="flex items-start gap-2"><Check size={18} className="mt-0.5 shrink-0 text-lime" aria-hidden />{t}</li>
+              <li key={t} className="flex items-start gap-2"><Check size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden />{t}</li>
             ))}
           </ul>
           <p className="mt-6 text-sm text-ink/70">An account is optional. Everything works as a guest — it just stays on this device.</p>

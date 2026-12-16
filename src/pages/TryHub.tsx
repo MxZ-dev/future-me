@@ -32,8 +32,8 @@ export default function TryHub() {
         <div className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-[50%] bg-violet/40 blur-3xl" aria-hidden />
         <div className="relative mx-auto grid max-w-7xl gap-g4 px-5 py-g5 sm:py-g6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <div>
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0.4, 1] }} transition={{ duration: 0.8 }} className="font-pixel text-xs uppercase tracking-widest text-lime">&gt; Try it yourself_</motion.p>
-            <h1 className="mt-g2 max-w-4xl display text-5xl sm:text-7xl">Don&apos;t read about it. <span className="text-lime [text-shadow:0_0_28px_rgb(200_245_96/.55)]">Do it.</span></h1>
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0.4, 1] }} transition={{ duration: 0.8 }} className="font-pixel text-xs uppercase tracking-widest text-accent">&gt; Try it yourself_</motion.p>
+            <h1 className="mt-g2 max-w-4xl display text-5xl sm:text-7xl">Don&apos;t read about it. <span className="gradient-text">Do it.</span></h1>
             <p className="mt-g3 max-w-2xl text-lg text-muted">{MISSIONS.length} short missions across {CATEGORIES.length} fields. 3–7 minutes each, no score — and one question at the end: how did that feel?</p>
             <div className="mt-g4 flex flex-wrap gap-g2">
               <Magnetic><button className="btn btn-lg btn-accent rounded-full" onClick={surprise}><Shuffle size={20} aria-hidden /> Surprise me</button></Magnetic>
@@ -71,7 +71,7 @@ export default function TryHub() {
                 <Link to={`/try/${m.id}`} className="group block h-full rounded-[21px]">
                  <SpotlightCard className="card card-hover flex h-full flex-col p-g3">
                   <div className="flex items-start justify-between">
-                    <span className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-lime text-lime transition-all duration-300 group-hover:-rotate-12 group-hover:scale-110 group-hover:bg-lime group-hover:text-night group-hover:shadow-[0_0_24px_rgb(200_245_96/.6)]"><Icon size={24} aria-hidden /></span>
+                    <span className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-ink bg-lime text-night shadow-[3px_3px_0_var(--color-night)] transition-all duration-300 group-hover:-rotate-12 group-hover:scale-110 group-hover:bg-lime group-hover:text-night group-hover:shadow-[0_0_24px_rgb(200_245_96/.6)]"><Icon size={24} aria-hidden /></span>
                     {done.has(m.id) && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent">
                         {feel === 'loved' ? <Heart size={12} className="fill-current" aria-hidden /> : <Check size={12} aria-hidden />} {feel === 'loved' ? 'Loved' : 'Tried'}
@@ -83,7 +83,7 @@ export default function TryHub() {
                   <p className="mt-1 text-sm text-muted">Play as: {m.role}{career ? ` · ${career.name}` : ''}</p>
                   <div className="mt-auto flex items-center justify-between pt-5 text-sm">
                     <span className="inline-flex items-center gap-1.5 text-muted"><Clock3 size={14} aria-hidden /> {m.minutes} min{m.cases.length > 1 ? ` · ${m.cases.length} cases` : ''}</span>
-                    <span className="inline-flex items-center gap-1 font-pixel text-[11px] uppercase text-lime"><Swords size={15} aria-hidden /> <span className="group-hover:animate-pulse">Press start</span></span>
+                    <span className="inline-flex items-center gap-1 font-pixel text-[11px] uppercase text-accent"><Swords size={15} aria-hidden /> <span className="group-hover:animate-pulse">Press start</span></span>
                   </div>
                  </SpotlightCard>
                 </Link>

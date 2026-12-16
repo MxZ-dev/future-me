@@ -220,14 +220,14 @@ export default function Career() {
           <Reveal>
             <section className="relative overflow-hidden rounded-[34px] border-2 border-ink p-g4 sm:p-g5" data-mode="mission" aria-labelledby="try-h">
               <div className="pixel-grid pointer-events-none absolute inset-0" aria-hidden />
-              <p className="relative font-pixel text-xs uppercase tracking-widest text-lime">Try it yourself</p>
-              <h2 id="try-h" className="relative mt-g2 display text-4xl sm:text-6xl">Reading is one thing.<br /><span className="text-lime">Doing</span> is another.</h2>
+              <p className="relative font-pixel text-xs uppercase tracking-widest text-accent">Try it yourself</p>
+              <h2 id="try-h" className="relative mt-g2 display text-4xl sm:text-6xl">Reading is one thing.<br /><span className="gradient-text">Doing</span> is another.</h2>
               <div className="relative mt-g4 grid gap-g2 sm:grid-cols-3">
                 {missions.slice(0, 3).map((m) => {
                   const MI = iconFor(m.icon)
                   return (
                     <Link key={m.id} to={`/try/${m.id}`} className="group rounded-[21px] border-2 border-ink/25 bg-surface p-g3 transition-all hover:-translate-y-1 hover:border-lime hover:shadow-[5px_5px_0_var(--color-lime)]">
-                      <MI size={22} aria-hidden className="text-lime transition-transform group-hover:rotate-12" />
+                      <MI size={22} aria-hidden className="text-primary transition-transform group-hover:rotate-12" />
                       <span className="mt-g2 block font-wide font-[800]">{m.title}</span>
                       <span className="text-sm text-muted">{m.minutes} min · play as {m.role}</span>
                     </Link>
@@ -267,7 +267,7 @@ function TypicalPay({ slug }: { slug: string }) {
 }
 function Fact({ icon: I, label, children }: { icon: typeof Wallet; label: string; children: React.ReactNode }) {
   return (
-    <StaggerItem className="rounded-[21px] border-2 border-ink/20 bg-surface/70 p-g2 backdrop-blur sm:p-g3">
+    <StaggerItem className="rounded-[21px] border-2 border-ink bg-surface shadow-brut p-g2  sm:p-g3">
       <I size={20} aria-hidden className="text-accent" />
       <dt className="mt-g1 text-[11px] font-bold uppercase tracking-[.16em] text-muted">{label}</dt>
       <dd className="mt-1 font-bold leading-snug sm:text-lg">{children}</dd>
@@ -356,7 +356,7 @@ function DemandGauge({ demand }: { demand: keyof typeof DEMAND_LABEL }) {
           initial={{ strokeDashoffset: C }} whileInView={{ strokeDashoffset: C * (1 - v) }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} />
         <defs><linearGradient id="dg"><stop offset="0" stopColor="#9a83ff" /><stop offset="1" stopColor="#c8f560" /></linearGradient></defs>
       </svg>
-      <p className="pb-1 font-wide text-xl font-[800] text-lime">{DEMAND_LABEL[demand]}</p>
+      <p className="pb-1 font-wide text-xl font-[800] text-ink">{DEMAND_LABEL[demand]}</p>
     </div>
   )
 }

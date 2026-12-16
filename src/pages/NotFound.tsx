@@ -13,7 +13,7 @@ export default function NotFound() {
       <section className="dark-band sky-gradient relative -mt-[76px] min-h-[100svh] overflow-hidden pt-[76px]">
       <div className="absolute inset-0" aria-hidden><Starfield /></div>
       <div className="relative mx-auto max-w-3xl px-5 py-g5 text-center sm:px-6">
-        <motion.p initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 12 }} className="font-pixel text-sm uppercase tracking-widest text-lime">Error 404 · lost in space</motion.p>
+        <motion.p initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 12 }} className="font-pixel text-sm uppercase tracking-widest text-accent">Error 404 · oops</motion.p>
         <h1 className="mt-4 leading-[.95]">
           <motion.span initial={{ y: 40, opacity: 0, rotate: -4 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 14 }} className="display block text-6xl sm:text-8xl">Wrong turn.</motion.span>
           <span className="mt-2 block font-display text-3xl font-[300] italic gradient-text">Happens on every good journey.</span>

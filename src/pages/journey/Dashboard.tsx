@@ -231,19 +231,19 @@ export default function Dashboard() {
   )
 }
 
-const LEVELS = ['Stargazer', 'Explorer', 'Trailblazer', 'Navigator', 'Pathfinder', 'Future-builder']
+const LEVELS = ['Starter', 'Explorer', 'Trailblazer', 'Navigator', 'Pathfinder', 'Future-builder']
 function LevelCard({ xp, streak }: { xp: number; streak: number }) {
   const per = 200
   const lvl = Math.min(LEVELS.length - 1, Math.floor(xp / per))
   const into = lvl === LEVELS.length - 1 ? per : xp - lvl * per
   return (
-    <div className="w-full rounded-[21px] border-2 border-ink/30 bg-white/5 p-g3 backdrop-blur lg:w-72">
+    <div className="w-full rounded-[21px] border-2 border-ink bg-white p-g3 shadow-[4px_4px_0_var(--color-night)] lg:w-72">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-bold uppercase tracking-[.2em] text-ink/70">Level {lvl + 1}</p>
         <p className="flex items-center gap-1 text-sm font-bold"><motion.span animate={{ scale: [1, 1.18, 1], rotate: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} className="inline-grid"><Flame size={18} className="text-sunrise" aria-hidden /></motion.span><NumberTicker value={streak} /> day{streak === 1 ? '' : 's'}</p>
       </div>
       <p className="mt-1 font-wide text-xl font-[900] uppercase tracking-[-.01em]">{LEVELS[lvl]}</p>
-      <div className="mt-g2 h-3 overflow-hidden rounded-full border-2 border-ink/40 bg-white/10" role="progressbar" aria-label="Experience to next level" aria-valuemin={0} aria-valuemax={per} aria-valuenow={into}>
+      <div className="mt-g2 h-3 overflow-hidden rounded-full border-2 border-ink bg-soft" role="progressbar" aria-label="Experience to next level" aria-valuemin={0} aria-valuemax={per} aria-valuenow={into}>
         <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#c8f560,#ff7a3d)]" initial={{ width: 0 }} animate={{ width: `${(into / per) * 100}%` }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
       </div>
       <p className="mt-2 text-xs text-ink/70"><NumberTicker value={xp} /> XP · earned by exploring, trying and reflecting</p>

@@ -72,7 +72,7 @@ export default function Category() {
         <aside className="space-y-g3 lg:sticky lg:top-[100px] lg:self-start">
           {missions.length > 0 && (
             <SpotlightCard className="dark-band card p-g3">
-              <p className="font-pixel text-[10px] uppercase tracking-widest text-lime">Try it yourself</p>
+              <p className="font-pixel text-[10px] uppercase tracking-widest text-accent">Try it yourself</p>
               <h2 className="mt-1 font-wide text-xl font-[800]">Play a {cat.short.toLowerCase()} mission</h2>
               <ul className="mt-4 space-y-2">
                 {missions.map((m) => {
@@ -80,9 +80,9 @@ export default function Category() {
                   return (
                     <li key={m.id}>
                       <Link to={`/try/${m.id}`} className="group flex items-center gap-3 rounded-xl border-2 border-transparent p-2 transition-all hover:translate-x-1 hover:border-lime hover:bg-soft">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-lime text-lime transition-transform group-hover:rotate-12"><MI size={18} aria-hidden /></span>
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink bg-lime text-night shadow-[3px_3px_0_var(--color-night)] transition-transform group-hover:rotate-12"><MI size={18} aria-hidden /></span>
                         <span className="flex-1"><span className="block font-semibold leading-tight">{m.title}</span><span className="inline-flex items-center gap-1 text-xs text-muted"><Clock3 size={12} aria-hidden /> {m.minutes} min</span></span>
-                        <Swords size={16} aria-hidden className="text-muted group-hover:text-lime" />
+                        <Swords size={16} aria-hidden className="text-muted group-hover:text-accent" />
                       </Link>
                     </li>
                   )

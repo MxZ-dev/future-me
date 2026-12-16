@@ -100,7 +100,7 @@ export default function Stories() {
           <span className="block text-2xl font-medium text-ink/80 sm:text-3xl">Nobody’s path is</span>
           <span className="display block text-5xl sm:text-8xl">a straight <span className="font-display font-[400] normal-case italic tracking-[-.02em] gradient-text">line.</span></span>
         </h1>
-        <p role="note" className="mt-g4 flex max-w-2xl items-start gap-2 rounded-2xl border-2 border-dashed border-ink/40 bg-white/5 p-4 text-sm">
+        <p role="note" className="mt-g4 flex max-w-2xl items-start gap-2 rounded-2xl border-2 border-dashed border-ink/40 bg-white/80 p-4 text-sm">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
           <span><strong>Illustrative journeys based on common real paths.</strong> These people are made up — but each route, exam and turn is a real way people get into these careers.</span>
         </p>

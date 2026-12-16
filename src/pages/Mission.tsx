@@ -102,7 +102,7 @@ function MissionRun({ id }: { id: string }) {
       <div className="sticky top-0 z-30 border-b-2 border-ink/20 bg-bg/85 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4">
           <Link to={`/careers/${career.slug}`} className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink/20 hover:border-ink" aria-label="Leave mission"><X size={20} /></Link>
-          <span className="font-pixel text-[11px] uppercase tracking-wider text-lime sm:text-xs">{phase === 'play' ? `Mission ${i + 1} / ${total}` : mission.title}</span>
+          <span className="font-pixel text-[11px] uppercase tracking-wider text-accent sm:text-xs">{phase === 'play' ? `Mission ${i + 1} / ${total}` : mission.title}</span>
           <div className="ml-auto flex items-center gap-1.5" role="img" aria-label={`Progress: step ${phase === 'play' ? i + 1 : phase === 'brief' ? 0 : total} of ${total}`}>
             {theCase.steps.map((_, k) => (
               <motion.span key={k} className="h-2.5 rounded-full bg-lime"
@@ -118,7 +118,7 @@ function MissionRun({ id }: { id: string }) {
             <motion.section key="brief" initial={{ opacity: 0, scale: 0.94, rotateX: 12 }} animate={{ opacity: 1, scale: 1, rotateX: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }} className="card relative overflow-hidden p-g3 sm:p-g5">
               <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-violet/40 blur-2xl" aria-hidden />
               <div className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-sunrise/25 blur-2xl" aria-hidden />
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0.3, 1] }} transition={{ duration: 0.9 }} className="relative font-pixel text-xs uppercase tracking-widest text-lime">&gt; Incoming mission_</motion.p>
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0.3, 1] }} transition={{ duration: 0.9 }} className="relative font-pixel text-xs uppercase tracking-widest text-accent">&gt; Incoming mission_</motion.p>
               <div className="mt-4 flex items-center gap-3">
                 <motion.span initial={{ rotate: -30, scale: 0.5 }} animate={{ rotate: -6, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 12, delay: 0.2 }} className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border-2 border-lime bg-lime text-night shadow-[0_0_28px_rgb(200_245_96/.45)]"><Icon size={28} aria-hidden /></motion.span>
                 <div>
@@ -153,7 +153,7 @@ function MissionRun({ id }: { id: string }) {
                 className="mx-auto grid h-24 w-24 place-items-center rounded-full border-2 border-lime bg-lime text-night shadow-[0_0_40px_rgb(200_245_96/.6)]">
                 <Check size={40} strokeWidth={3} aria-hidden />
               </motion.div>
-              <p className="mt-g3 font-pixel text-xs uppercase tracking-widest text-lime">Mission complete</p>
+              <p className="mt-g3 font-pixel text-xs uppercase tracking-widest text-accent">Mission complete</p>
               <h2 className="mt-2 display text-3xl sm:text-5xl">{end.title}</h2>
               <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-muted">{end.text}</p>
               {summary.length > 0 && (
@@ -171,7 +171,7 @@ function MissionRun({ id }: { id: string }) {
           {phase === 'reflect' && (
             <motion.section key="reflect" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="card p-6 sm:p-10">
-                <p className="font-pixel text-xs uppercase tracking-widest text-lime">You just tried…</p>
+                <p className="font-pixel text-xs uppercase tracking-widest text-accent">You just tried…</p>
                 <h2 className="mt-2 display text-4xl sm:text-6xl"><span className="gradient-text">{career.name}</span></h2>
                 <div className="mt-8 grid gap-8 sm:grid-cols-2">
                   <div>

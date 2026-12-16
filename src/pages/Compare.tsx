@@ -55,7 +55,7 @@ export default function Compare() {
             <div className="light-band mt-g4 max-w-xl">
               <SearchBox value={q} onChange={setQ} onPick={add} exclude={slugs} label="Add a career to compare" placeholder={slugs.length ? 'Add another career…' : 'Search a career to compare…'} />
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-cream/80">{suggestions.length ? 'From your saved:' : 'Quick picks:'}</span>
+                <span className="text-muted">{suggestions.length ? 'From your saved:' : 'Quick picks:'}</span>
                 {fallback.slice(0, 6).map((c) => <button key={c.slug} type="button" className="chip hover:bg-accent" onClick={() => add(c.slug)}><Plus size={14} aria-hidden /> {c.name}</button>)}
               </div>
             </div>
