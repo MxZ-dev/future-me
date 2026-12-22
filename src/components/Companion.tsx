@@ -20,7 +20,7 @@ export const QUICK = [
 
 export function AskButton({ prompt, topic, children, className }: { prompt: string; topic?: string; children: React.ReactNode; className?: string }) {
   return (
-    <button type="button" onClick={() => openCompanion(prompt, topic)} className={cx('inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 bg-surface px-3 py-1.5 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-ink', className)}>
+    <button type="button" onClick={() => openCompanion(prompt, topic)} className={cx('inline-flex items-center gap-1.5 rounded-full border border-edge bg-surface px-3 py-1.5 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-ink', className)}>
       <Sparkles size={14} aria-hidden className="text-accent" /> {children}
     </button>
   )
@@ -80,7 +80,7 @@ export default function Companion() {
     <>
       <motion.button type="button" onClick={() => setOpen(true)} aria-label="Open the Future Me companion" aria-expanded={open}
         whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.95 }}
-        className={cx('fixed bottom-24 right-4 z-40 grid h-14 w-14 place-items-center rounded-full border-2 border-ink bg-primary text-on-primary shadow-[4px_4px_0_var(--ink)] lg:bottom-6 lg:right-6', open && 'pointer-events-none opacity-0')}>
+        className={cx('fixed bottom-24 right-4 z-40 grid h-14 w-14 place-items-center rounded-full border border-edge bg-primary text-on-primary lg:bottom-6 lg:right-6', open && 'pointer-events-none opacity-0')}>
         <Sparkles size={22} aria-hidden />
       </motion.button>
 
@@ -90,7 +90,7 @@ export default function Companion() {
             <motion.div className="fixed inset-0 z-50 bg-ink/20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} aria-hidden />
             <motion.aside role="dialog" aria-modal="true" aria-label="Future Me companion"
               initial={{ x: '105%' }} animate={{ x: 0 }} exit={{ x: '105%' }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-              className="tex-glass fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l-2 border-ink shadow-2xl">
+              className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-line ">
               <ChatPanel {...chat} onClose={() => setOpen(false)} />
             </motion.aside>
           </>
@@ -106,13 +106,13 @@ export function ChatPanel({ list, busy, note, input, setInput, send, field, end,
 }) {
   return (
     <div className={cx('flex min-h-0 flex-1 flex-col', full && 'h-[70vh]')}>
-      <header className="flex items-center gap-3 border-b-2 border-ink/10 px-5 py-4">
+      <header className="flex items-center gap-3 border-b border-line px-5 py-4">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-primary text-on-primary"><Sparkles size={18} aria-hidden /></span>
         <div className="flex-1">
-          <p className="font-grotesk font-bold leading-tight">Future Me companion</p>
-          <p className="text-xs text-muted">{signedIn ? 'Guides, never decides' : 'On-device guide · sign in (13+) for full AI'}</p>
+          <p className="font-bold leading-tight">Future Me companion</p>
+          <p className="text-sm text-muted">{signedIn ? 'Guides, never decides' : 'On-device guide · sign in (13+) for full AI'}</p>
         </div>
-        {onClose && <button type="button" onClick={onClose} aria-label="Close" className="rounded-xl p-2 hover:bg-soft"><X size={20} aria-hidden /></button>}
+        {onClose && <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-2 hover:bg-soft"><X size={20} aria-hidden /></button>}
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4" aria-live="polite">
         {list.length === 0 && (
@@ -121,17 +121,17 @@ export function ChatPanel({ list, busy, note, input, setInput, send, field, end,
           </div>
         )}
         {list.map((m) => (
-          <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cx('max-w-[88%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed', m.role === 'user' ? 'ml-auto bg-ink text-bg' : 'border-2 border-ink/10 bg-surface')}>
+          <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cx('max-w-[88%] whitespace-pre-line rounded-md px-4 py-2.5 text-[15px] leading-relaxed', m.role === 'user' ? 'ml-auto bg-ink text-bg' : 'border border-edge bg-surface')}>
             {m.content}
           </motion.div>
         ))}
-        {busy && <div className="flex w-16 gap-1.5 rounded-2xl border-2 border-ink/10 bg-surface px-4 py-3" aria-label="Thinking">{[0, 1, 2].map((i) => <motion.span key={i} className="h-2 w-2 rounded-full bg-muted" animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.15 }} />)}</div>}
-        {note && <p className="flex items-start gap-2 rounded-xl bg-soft p-3 text-xs text-muted"><Info size={14} aria-hidden className="mt-0.5 shrink-0" />{note}{!signedIn && <> <Link to="/signin" className="font-semibold underline">Sign in</Link></>}</p>}
+        {busy && <div className="flex w-16 gap-1.5 rounded-md border border-edge bg-surface px-4 py-3" aria-label="Thinking">{[0, 1, 2].map((i) => <motion.span key={i} className="h-2 w-2 rounded-full bg-muted" animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.15 }} />)}</div>}
+        {note && <p className="flex items-start gap-2 rounded-md bg-soft p-3 text-sm text-muted"><Info size={14} aria-hidden className="mt-0.5 shrink-0" />{note}{!signedIn && <> <Link to="/signin" className="font-semibold underline">Sign in</Link></>}</p>}
         <div ref={end} />
       </div>
-      <div className="border-t-2 border-ink/10 px-4 pb-4 pt-3">
+      <div className="border-t border-line px-4 pb-4 pt-3">
         <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
-          {QUICK.map((q) => <button key={q.topic} type="button" disabled={busy} onClick={() => send(q.label, q.topic)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-ink/15 bg-surface px-3 py-1.5 text-xs font-semibold hover:border-ink disabled:opacity-50"><q.icon size={13} aria-hidden /> {q.label}</button>)}
+          {QUICK.map((q) => <button key={q.topic} type="button" disabled={busy} onClick={() => send(q.label, q.topic)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-edge bg-surface px-3 py-1.5 text-sm font-semibold hover:border-ink disabled:opacity-50"><q.icon size={13} aria-hidden /> {q.label}</button>)}
         </div>
         <form onSubmit={(e) => { e.preventDefault(); send(input) }} className="flex items-end gap-2">
           <label htmlFor="companion-input" className="sr-only">Message</label>
@@ -140,7 +140,7 @@ export function ChatPanel({ list, busy, note, input, setInput, send, field, end,
             placeholder="Ask about goals, careers, next steps…" className="field max-h-32 min-h-11 flex-1 resize-none py-2.5" />
           <button type="submit" disabled={busy || !input.trim()} className="btn btn-primary h-11 w-11 shrink-0 p-0" aria-label="Send"><Send size={18} aria-hidden /></button>
         </form>
-        <p className="mt-2 text-[11px] text-muted">Not a therapist, doctor or adviser. For anything serious, talk to a trusted adult. Don’t share personal details.</p>
+        <p className="mt-2 text-sm text-muted">Not a therapist, doctor or adviser. For anything serious, talk to a trusted adult. Don’t share personal details.</p>
       </div>
     </div>
   )

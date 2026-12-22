@@ -23,36 +23,35 @@ export default function Vision() {
   return (
     <Page title="Your vision" description="Imagine the person you want to become.">
       <div className="space-y-10 px-5 py-8 lg:px-0 lg:py-10">
-        <header className="relative overflow-hidden rounded-[28px] border-2 border-ink bg-tint/60 p-6 sm:p-10">
-          <div className="orb absolute -bottom-24 -right-16 h-72 w-72 opacity-70" aria-hidden />
+        <header className="relative overflow-hidden rounded-lg dark-band p-g3 sm:p-g5">
           <p className="eyebrow relative">Future self</p>
-          <h1 className="relative mt-3 font-display text-5xl font-[200] leading-[.95] tracking-[-.02em] sm:text-7xl">Picture <span className="font-[900] italic">you</span>, later.</h1>
+          <h1 className="display relative mt-3 text-5xl sm:text-7xl">Picture you, later.</h1>
           <p className="relative mt-4 max-w-xl text-muted">Not a job title — a person. How you spend your days, what you’re good at, who you help. You can change this whenever you change.</p>
           <div className="relative mt-6"><AmbientPicker /></div>
         </header>
 
         <section className="card p-6 sm:p-8">
-          <label htmlFor="vision" className="font-grotesk text-lg font-bold">Your vision</label>
+          <label htmlFor="vision" className="text-lg font-bold">Your vision</label>
           <div className="mt-3 flex flex-wrap gap-2">
             {STARTERS.map((s) => <button key={s} type="button" className="chip" onClick={() => setText((t) => (t ? `${t}\n${s} ` : `${s} `))}>{s}</button>)}
           </div>
-          <textarea id="vision" className="field mt-4 min-h-44 font-display text-xl italic leading-relaxed" maxLength={1200} value={text} onChange={(e) => setText(e.target.value)} placeholder="In a few years, I’d love to be someone who…" />
+          <textarea id="vision" className="field mt-4 min-h-44 text-xl leading-relaxed" maxLength={1200} value={text} onChange={(e) => setText(e.target.value)} placeholder="In a few years, I’d love to be someone who…" />
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button className="btn btn-primary" disabled={!dirty || !text.trim()} onClick={save}><Check size={18} aria-hidden /> Save vision</button>
             {saved && <AskButton prompt="Help me turn my vision into a plan with one or two goals." topic="vision">Turn this into a plan</AskButton>}
-            <span className="text-xs text-muted">{text.length}/1200 · saved privately{dirty ? ' · unsaved changes' : ''}</span>
+            <span className="text-sm text-muted">{text.length}/1200 · saved privately{dirty ? ' · unsaved changes' : ''}</span>
           </div>
         </section>
 
         <section className="card p-6 sm:p-8">
-          <h2 className="font-grotesk text-lg font-bold">Five words for future you</h2>
+          <h2 className="text-lg font-bold">Five words for future you</h2>
           <p className="text-sm text-muted">Pick up to five.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {WORDS.map((w) => (
               <motion.button key={w} type="button" layout aria-pressed={words.includes(w)} onClick={() => flip(w)} whileTap={{ scale: 0.94 }} className={cx('chip h-11 px-4 text-base', words.includes(w) && 'chip-on')}>{w}</motion.button>
             ))}
           </div>
-          {words.length > 0 && <p className="mt-6 font-wide text-2xl font-[800] uppercase tracking-tight sm:text-4xl">{words.join(' · ')}</p>}
+          {words.length > 0 && <p className="mt-6 text-2xl font-extrabold sm:text-4xl">{words.join(' · ')}</p>}
         </section>
 
         <section className="card-soft flex flex-col gap-4 p-6 sm:flex-row sm:items-center">

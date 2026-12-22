@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, Reorder } from 'motion/react'
-import { ArrowLeft, ArrowRight, ChevronUp, ChevronDown, GripVertical, RotateCcw, Sparkles, Clock, ShieldCheck, Heart, Check, Hammer, Lightbulb, Palette, HeartHandshake, Megaphone, ListChecks, CornerDownLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronUp, ChevronDown, GripVertical, RotateCcw, Heart, Check, Hammer, Lightbulb, Palette, HeartHandshake, Megaphone, ListChecks, CornerDownLeft } from 'lucide-react'
 import { Page, cx, toast } from '../components/ui'
-import { Magnetic, Starfield, Stagger, StaggerItem, Wave, confetti, EASE } from '../components/fx'
+import PageHead from '../components/wayfinding/PageHead'
+import Reel from '../components/three/Reel'
+import { confetti, EASE } from '../components/fx'
 import { COUNTRIES } from '../components/CountryPicker'
 import { CATEGORIES } from '../data/categories'
 import { QUESTION_BY_ID, SUBJECTS, LIFE_CHECK, STUDY_LENGTH, type Question } from '../data/questions'
@@ -37,73 +39,38 @@ export default function Discover() {
 
   return (
     <Page title="Discover yourself" description="A short set of scenarios — different every time — that maps your interests, values and strengths to careers worth exploring.">
-      <section className="dark-band sky-gradient relative -mt-[76px] overflow-hidden pt-[76px]">
-        <Starfield />
-        <div className="relative mx-auto grid max-w-6xl gap-g5 px-5 py-g5 sm:py-g6 lg:grid-cols-[1.3fr_1fr] lg:items-center">
-          <div>
-            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="eyebrow">Discover · about 10 minutes</motion.p>
-            <h1 className="mt-g2" aria-label="Who are you becoming?">
-              <span aria-hidden className="block overflow-hidden"><motion.span initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: EASE }} className="display block text-6xl sm:text-8xl">Who are you</motion.span></span>
-              <span aria-hidden className="block overflow-hidden pb-2"><motion.span initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ duration: 0.8, delay: 0.1, ease: EASE }} className="block font-display text-6xl font-[300] italic tracking-[-.04em] sm:text-8xl"><span className="gradient-text font-[600]">becoming?</span></motion.span></span>
-            </h1>
-            <p className="mt-g3 max-w-xl text-lg text-ink/85">About 30 quick moments — festivals, broken gadgets, group projects, free afternoons. No right answers. Just patterns in what you choose.</p>
-            <div className="mt-g4 flex flex-wrap gap-g2">
-              {open ? (
-                <>
-                  <Magnetic><button className="btn btn-lg btn-accent shine-border rounded-full" onClick={() => setId(open.id)}>Continue where you left off <ArrowRight size={20} aria-hidden /></button></Magnetic>
-                  <button className="btn btn-ghost rounded-full" onClick={() => { actions.remove('attempts', open.id); start() }}><RotateCcw size={16} aria-hidden /> Start fresh</button>
-                </>
-              ) : (
-                <Magnetic><button className="btn btn-lg btn-accent shine-border rounded-full" onClick={start}>{attempts.length ? 'Take it again — new questions' : 'Start'} <ArrowRight size={20} aria-hidden /></button></Magnetic>
-              )}
-            </div>
-            {attempts.some((a) => a.finished) && <p className="mt-g2 text-sm"><Link to="/profile" className="font-semibold text-primary underline underline-offset-4">See your latest profile</Link></p>}
-          </div>
-          <TypeCloud />
+      <PageHead title="Who are you *becoming?*" lead="About 30 quick moments: festivals, broken gadgets, group projects, free afternoons. No right answers, just patterns in what you choose." aside={<Reel className="h-[300px] lg:h-[440px]" />}>
+        <div className="mt-g4 flex flex-wrap gap-2">
+          {open ? (
+            <>
+              <button className="btn btn-lg btn-primary" onClick={() => setId(open.id)}>Continue where you left off <ArrowRight size={20} aria-hidden /></button>
+              <button className="btn btn-lg btn-ghost" onClick={() => { actions.remove('attempts', open.id); start() }}><RotateCcw size={16} aria-hidden /> Start fresh</button>
+            </>
+          ) : (
+            <button className="btn btn-lg btn-primary" onClick={start}>{attempts.length ? 'Take it again, new questions' : 'Start'} <ArrowRight size={20} aria-hidden /></button>
+          )}
         </div>
-        <Wave fill="var(--color-cream)" />
+        {attempts.some((a) => a.finished) && <p className="mt-g2"><Link to="/profile" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">See your latest profile</Link></p>}
+      </PageHead>
+      <section className="bg-sign text-night" aria-label="How the quiz works">
+        <ul className="mx-auto grid max-w-[1440px] gap-g3 px-5 py-g4 sm:px-10 md:grid-cols-3 md:gap-g4">
+          {[['About 10 minutes', 'It saves as you go, so leave and come back any time.'], ['Different every time', 'Drawn from a big bank, so retakes feel fresh.'], ['Suggestions, not predictions', 'Results point to things worth exploring. You decide.']].map(([t, b]) => <li key={t}><p className="text-2xl font-extrabold tracking-[-.02em]">{t}</p><p>{b}</p></li>)}
+        </ul>
       </section>
-      <section className="mx-auto max-w-6xl px-5 pb-g5" aria-label="How the quiz works">
-        <Stagger className="grid gap-g3 md:grid-cols-3">
-          {[
-            [Clock, 'Saves as you go', 'Leave and come back any time. Nothing is lost.'],
-            [Sparkles, 'Different every time', 'Drawn from a big bank, so retakes feel fresh.'],
-            [ShieldCheck, 'Suggestions, not predictions', 'Results point to things worth exploring. You decide.'],
-          ].map(([I, t, b]) => {
-            const Icon = I as typeof Clock
-            return (
-              <StaggerItem key={t as string} className="card card-hover flex gap-g2 p-g3">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-tint"><Icon size={20} aria-hidden /></span>
-                <span><span className="block font-bold">{t as string}</span><span className="text-sm text-muted">{b as string}</span></span>
-              </StaggerItem>
-            )
-          })}
-        </Stagger>
+      <section className="mx-auto max-w-[1440px] px-5 pt-g6 sm:px-10" aria-labelledby="types-h">
+        <h2 id="types-h" className="display text-4xl sm:text-6xl">Six types. You’re a mix.</h2>
+        <ul className="mt-g3 grid gap-x-g4 sm:grid-cols-2 lg:grid-cols-3">
+          {TYPES.map((t) => <li key={t.l} className="group flex gap-g2 border-t border-line py-g3"><t.icon size={34} strokeWidth={2.2} aria-hidden className="mt-1 shrink-0 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-125" /><div><h3 className="text-2xl font-extrabold tracking-[-.02em]">{RIASEC_INFO[t.l].name}</h3><p className="text-muted">{RIASEC_INFO[t.l].blurb}</p></div></li>)}
+        </ul>
       </section>
     </Page>
   )
 }
 
-/** The six "types" you might discover, floating gently. */
-function TypeCloud() {
-  const items = [
-    { l: 'R', icon: Hammer }, { l: 'I', icon: Lightbulb }, { l: 'A', icon: Palette },
-    { l: 'S', icon: HeartHandshake }, { l: 'E', icon: Megaphone }, { l: 'C', icon: ListChecks },
-  ] as const
-  return (
-    <div className="grid grid-cols-2 gap-g2 sm:grid-cols-3" aria-label="Six interest types you might discover" role="list">
-      {items.map((it, i) => (
-        <motion.div key={it.l} role="listitem"
-          initial={{ opacity: 0, y: 30, rotate: i % 2 ? 4 : -4 }} animate={{ opacity: 1, y: [0, -8, 0], rotate: i % 2 ? 2 : -2 }}
-          transition={{ opacity: { delay: 0.2 + i * 0.08 }, y: { duration: 4 + i * 0.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }, rotate: { delay: 0.2 + i * 0.08 } }}
-          className={cx('flex flex-col gap-2 rounded-[21px] border-2 p-g2', i === 2 ? 'border-night bg-sunrise text-night' : i === 3 ? 'border-night bg-violet text-white' : 'border-ink/25 bg-surface/70 backdrop-blur')}>
-          <it.icon size={22} aria-hidden />
-          <span className="font-wide text-sm font-[800] uppercase">{RIASEC_INFO[it.l].name}</span>
-        </motion.div>
-      ))}
-    </div>
-  )
-}
+const TYPES = [
+  { l: 'R', icon: Hammer }, { l: 'I', icon: Lightbulb }, { l: 'A', icon: Palette },
+  { l: 'S', icon: HeartHandshake }, { l: 'E', icon: Megaphone }, { l: 'C', icon: ListChecks },
+] as const
 
 /* ================= Runner ================= */
 
@@ -152,26 +119,23 @@ function Runner({ attempt, onDone }: { attempt: QuizAttempt; onDone: (id: string
   const pct = Math.round((step / total) * 100)
 
   return (
-    <Page title="Discover — in progress" className="daybreak">
-      <div className="sticky top-[84px] z-20 px-3">
-        <div className="mx-auto flex max-w-3xl items-center gap-g2 rounded-full border-2 border-ink bg-surface/90 px-2 py-1.5 backdrop-blur">
-          <button className="btn btn-sm btn-ghost rounded-full" disabled={step === 0} onClick={() => go(step - 1)}><ArrowLeft size={16} aria-hidden /> Back</button>
-          <div className="relative flex-1">
-            <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-soft" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step} aria-label="Progress">
-              <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, var(--color-violet), var(--color-sunrise))' }} animate={{ width: `${Math.max(3, pct)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
-            </div>
-            {[25, 50, 75].map((m) => <span key={m} aria-hidden className={cx('absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink transition-colors duration-500', pct >= m ? 'bg-lime' : 'bg-surface')} style={{ left: `${m}%` }} />)}
+    <Page title="Discover — in progress">
+      <div className="dark-band sticky top-16 z-20">
+        <div className="mx-auto flex h-16 max-w-4xl items-center gap-g2 px-3 sm:px-5">
+          <button className="btn btn-sm btn-ghost px-2" disabled={step === 0} onClick={() => go(step - 1)}><ArrowLeft size={18} aria-hidden /> Back</button>
+          <div className="relative h-11 flex-1" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step} aria-label="Progress">
+            <span className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 bg-line" />
+            <motion.span className="absolute left-0 top-1/2 h-2 -translate-y-1/2 bg-accent" animate={{ width: `${pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+            {[0, 25, 50, 75, 100].map((m) => <span key={m} aria-hidden className={cx('absolute top-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[4px] bg-bg transition-colors duration-500', pct >= m ? 'border-accent' : 'border-line')} style={{ left: `${m}%` }} />)}
+            <motion.span aria-hidden className="absolute top-1/2 h-5 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" animate={{ left: `${pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
           </div>
-          <span className="min-w-[3.5rem] pr-3 text-right font-mono text-xs font-semibold tabular">{step + 1}/{total}</span>
+          <span className="min-w-[3.6rem] pt-1 text-right font-bold tabular">{step + 1} of {total}</span>
         </div>
       </div>
 
-      <div ref={scope} className="mx-auto max-w-3xl px-5 py-g5">
-        <p className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-surface px-3 py-1 text-[11px] font-bold uppercase tracking-[.18em] text-muted">
-          <span className={cx('h-2 w-2 rounded-full', isCtx ? 'bg-primary' : 'bg-accent')} aria-hidden />{isCtx ? 'About you' : `Scenario ${step - CONTEXT_STEPS.length + 1}`} · saved automatically
-        </p>
+      <div ref={scope} className="mx-auto min-h-[calc(100dvh-8rem)] max-w-4xl px-5 py-g5">
         <AnimatePresence mode="wait" custom={dir}>
-          <motion.div key={step} custom={dir} initial={{ opacity: 0, x: 55 * dir, rotate: 1.5 * dir }} animate={{ opacity: 1, x: 0, rotate: 0 }} exit={{ opacity: 0, x: -55 * dir, rotate: -1.5 * dir }} transition={{ duration: 0.35, ease: EASE }}>
+          <motion.div key={step} custom={dir} initial={{ opacity: 0, x: 90 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -90 * dir }} transition={{ duration: 0.35, ease: EASE }}>
             {isCtx ? (
               <ContextStep kind={CONTEXT_STEPS[step]!} ctx={ctx} save={(c) => save({ context: c })} next={next} />
             ) : q ? (
@@ -187,17 +151,17 @@ function Runner({ attempt, onDone }: { attempt: QuizAttempt; onDone: (id: string
 function Title({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
     <>
-      <h1 className="mt-g3 font-display text-3xl font-[600] leading-[1.08] tracking-[-.025em] sm:text-5xl">{children}</h1>
-      {hint && <p className="mt-g2 text-muted">{hint}</p>}
+      <h1 className="display text-4xl sm:text-6xl">{children}</h1>
+      {hint && <p className="mt-g2 max-w-2xl text-lg text-muted">{hint}</p>}
     </>
   )
 }
 function NextBtn({ onClick, disabled, label = 'Next', skip }: { onClick: () => void; disabled?: boolean; label?: string; skip?: () => void }) {
   return (
     <div className="mt-g4 flex flex-wrap items-center gap-g2">
-      <button className="btn btn-lg btn-primary rounded-full" disabled={disabled} onClick={onClick} data-next>{label} <ArrowRight size={20} aria-hidden /></button>
-      {skip && <button className="btn btn-ghost rounded-full" onClick={skip}>Skip</button>}
-      <span className="ml-auto hidden items-center gap-1.5 text-xs text-muted sm:flex" aria-hidden>Keys <kbd className="rounded border border-ink/20 bg-surface px-1.5 font-mono">1–9</kbd> to pick · <kbd className="inline-flex items-center rounded border border-ink/20 bg-surface px-1.5 font-mono"><CornerDownLeft size={11} /></kbd> next</span>
+      <button className="btn btn-lg btn-primary" disabled={disabled} onClick={onClick} data-next>{label} <ArrowRight size={20} aria-hidden /></button>
+      {skip && <button className="btn btn-ghost" onClick={skip}>Skip</button>}
+      <span className="ml-auto hidden items-center gap-1.5 text-sm text-muted sm:flex" aria-hidden>Keys <kbd className="rounded border border-line bg-surface px-1.5 font-mono">1–9</kbd> to pick · <kbd className="inline-flex items-center rounded border border-line bg-surface px-1.5 font-mono"><CornerDownLeft size={11} /></kbd> next</span>
     </div>
   )
 }
@@ -205,8 +169,8 @@ function Choice({ on, onClick, children, role = 'radio' }: { on: boolean; onClic
   return (
     <motion.button type="button" role={role} aria-checked={on} onClick={onClick} data-choice
       whileTap={{ scale: 0.97 }} animate={on ? { scale: [1, 1.03, 1] } : { scale: 1 }} transition={{ duration: 0.3 }}
-      className={cx('flex w-full items-center gap-g2 rounded-[18px] border-2 border-ink p-g2 pr-g3 text-left font-semibold transition-[background-color,color,box-shadow,transform] duration-200', on ? 'bg-primary text-on-primary shadow-[5px_5px_0_var(--shadow-c)]' : 'bg-surface hover:-translate-y-0.5 hover:shadow-[5px_5px_0_var(--shadow-c)]')}>
-      <span className={cx('grid h-8 w-8 shrink-0 place-items-center border-2 transition-colors', role === 'radio' ? 'rounded-full' : 'rounded-lg', on ? 'border-on-primary bg-on-primary text-primary' : 'border-ink/30')}>{on ? <Check size={16} strokeWidth={3} aria-hidden /> : null}</span>
+      className={cx('flex min-h-[68px] w-full items-center gap-g2 rounded-md border p-g2 pr-g3 text-left font-semibold transition-colors duration-150', on ? 'border-sign bg-sign text-night' : 'border-edge bg-surface hover:border-ink hover:bg-soft')}>
+      <span className={cx('grid h-8 w-8 shrink-0 place-items-center border-2 transition-colors', role === 'radio' ? 'rounded-full' : 'rounded-md', on ? 'border-night bg-night text-white' : 'border-edge')}>{on ? <Check size={16} strokeWidth={3} aria-hidden /> : null}</span>
       <span className="flex-1 text-[1.05rem]">{children}</span>
     </motion.button>
   )
@@ -325,7 +289,7 @@ function ContextStep({ kind, ctx, save, next }: { kind: CtxStep; ctx: Ctx; save:
             {LIFE_CHECK.map((l) => <Choice key={l.id} on={ctx.life === l.id} onClick={() => save({ life: l.id })}>{l.label}</Choice>)}
           </div>
           {ctx.life === 'hard' && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex gap-3 rounded-2xl border-2 border-ink bg-tint p-5">
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex gap-3 rounded-md border border-edge bg-tint p-5">
               <Heart size={22} aria-hidden className="mt-0.5 shrink-0 text-primary" />
               <p>Thanks for being honest. Hard times are real, and you don't have to figure everything out right now. Talking to someone you trust — a parent, teacher or school counsellor — can really help. If you ever feel unsafe, contact a local helpline or emergency services straight away.</p>
             </motion.div>
@@ -367,11 +331,10 @@ function QuestionStep({ q, value, onAnswer, next, last }: { q: Question; value: 
           <div role="radiogroup" className="mt-8 grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
             {q.options.map((o, i) => (
               <div key={o.id} className="contents">
-                {i === 1 && <span className="grid h-12 w-12 place-items-center self-center justify-self-center rounded-full border-2 border-ink bg-accent font-display text-xl italic text-on-accent" aria-hidden>or</span>}
+                {i === 1 && <span className="grid h-12 w-12 place-items-center self-center justify-self-center rounded-full bg-soft font-bold" aria-hidden>or</span>}
                 <motion.button type="button" role="radio" aria-checked={value === o.id} onClick={() => { onAnswer(o.id) }} data-choice
-                  whileHover={{ rotate: i ? 1.2 : -1.2, y: -4 }} whileTap={{ scale: 0.96 }}
-                  className={cx('min-h-40 rounded-[26px] border-2 border-ink p-g4 text-left text-xl font-bold transition-colors', value === o.id ? 'bg-primary text-on-primary shadow-[7px_7px_0_var(--shadow-c)]' : 'bg-surface shadow-[4px_4px_0_var(--shadow-c)]')}>
-                  <span className="mb-g2 block font-wide text-xs font-[800] uppercase opacity-60">Option {i ? 'B' : 'A'}</span>
+                  whileTap={{ scale: 0.96 }}
+                  className={cx('min-h-52 rounded-lg p-g3 text-left text-2xl font-extrabold leading-tight tracking-[-.02em] transition-colors sm:p-g4', value === o.id ? 'bg-sign text-night' : 'bg-night text-white hover:bg-[#2b2f37]')}>
                   {o.label}
                 </motion.button>
               </div>
@@ -402,7 +365,7 @@ function QuestionStep({ q, value, onAnswer, next, last }: { q: Question; value: 
         <div>
           <Title hint="A sentence or two is plenty. This helps nudge suggestions — no one grades it.">{q.prompt}</Title>
           <textarea className="field mt-8 min-h-36 text-lg" maxLength={400} placeholder={q.placeholder} value={typeof value === 'string' ? value : ''} onChange={(e) => onAnswer(e.target.value)} />
-          <p className="mt-2 text-xs text-muted">Please don't include your name, school or anything personal.</p>
+          <p className="mt-2 text-sm text-muted">Please don't include your name, school or anything personal.</p>
           <NextBtn onClick={next} skip={next} label={label} disabled={typeof value !== 'string' || value.trim().length < 3} />
         </div>
       )
@@ -420,13 +383,13 @@ function RankQ({ q, value, onAnswer, next, label }: { q: Extract<Question, { typ
         {order.map((id, i) => {
           const o = q.options.find((x) => x.id === id)!
           return (
-            <Reorder.Item key={id} value={id} className="flex cursor-grab items-center gap-3 rounded-2xl border-2 border-ink bg-surface p-3 active:cursor-grabbing active:shadow-[6px_6px_0_var(--shadow-c)]">
-              <motion.span layout className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink bg-primary font-wide font-[800] text-on-primary">{i + 1}</motion.span>
+            <Reorder.Item key={id} value={id} className="flex cursor-grab items-center gap-3 rounded-md border border-edge bg-surface p-3 active:cursor-grabbing active:border-ink active:bg-soft">
+              <motion.span layout className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-edge bg-primary font-extrabold text-on-primary">{i + 1}</motion.span>
               <GripVertical size={18} aria-hidden className="shrink-0 text-muted" />
               <span className="flex-1 font-semibold">{o.label}</span>
               <span className="flex gap-1">
-                <button type="button" aria-label={`Move “${o.label}” up`} disabled={i === 0} onClick={() => move(i, -1)} className="rounded-lg p-1.5 hover:bg-soft disabled:opacity-30"><ChevronUp size={18} aria-hidden /></button>
-                <button type="button" aria-label={`Move “${o.label}” down`} disabled={i === order.length - 1} onClick={() => move(i, 1)} className="rounded-lg p-1.5 hover:bg-soft disabled:opacity-30"><ChevronDown size={18} aria-hidden /></button>
+                <button type="button" aria-label={`Move “${o.label}” up`} disabled={i === 0} onClick={() => move(i, -1)} className="rounded-md p-1.5 hover:bg-soft disabled:opacity-30"><ChevronUp size={18} aria-hidden /></button>
+                <button type="button" aria-label={`Move “${o.label}” down`} disabled={i === order.length - 1} onClick={() => move(i, 1)} className="rounded-md p-1.5 hover:bg-soft disabled:opacity-30"><ChevronDown size={18} aria-hidden /></button>
               </span>
             </Reorder.Item>
           )

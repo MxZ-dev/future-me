@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowLeft, Check, KeyRound, Loader2, Mail, ShieldCheck, Sparkles } from 'lucide-react'
 import { Page, cx, toast } from '../components/ui'
-import { Starfield } from '../components/fx'
 import { actions, useAuth, useStore, type AgeBand } from '../lib/store'
 
 type Mode = 'signin' | 'signup' | 'reset' | 'update'
@@ -96,13 +95,9 @@ export default function Auth({ mode }: { mode: Mode }) {
   return (
     <Page title={mode === 'signup' ? 'Create an account' : mode === 'signin' ? 'Sign in' : mode === 'reset' ? 'Reset password' : 'New password'} description="Sign in to save your Future Me journey across devices.">
       <section className="mx-auto grid max-w-6xl items-start gap-10 px-5 py-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:py-20">
-        <div className="dark-band sky-gradient relative overflow-hidden rounded-[34px] border-2 border-ink p-g4 shadow-[6px_6px_0_var(--color-violet)] sm:p-g5 lg:sticky lg:top-28">
-          <div className="absolute inset-0" aria-hidden><Starfield /></div>
+        <div className="dark-band relative overflow-hidden rounded-lg p-g3 sm:p-g5 lg:sticky lg:top-24">
           <div className="relative">
-          <h1 className="leading-[.95]">
-            <span className="block text-2xl font-medium text-ink/80 sm:text-3xl">{small}</span>
-            <span className="display block text-5xl gradient-text sm:text-7xl">{big}</span>
-          </h1>
+          <h1 className="display text-5xl sm:text-7xl">{small} <span className="hl">{big}</span></h1>
           <ul className="mt-8 space-y-3 text-ink/85">
             {['Keep your profile, goals and reflections on any device', 'Talk things through with the AI companion', 'Your journey stays private — no public profile, ever'].map((t) => (
               <li key={t} className="flex items-start gap-2"><Check size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden />{t}</li>
@@ -115,8 +110,8 @@ export default function Auth({ mode }: { mode: Mode }) {
         <motion.div layout className="card p-6 sm:p-8">
           {sent ? (
             <div role="status" className="py-4">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-tint"><Mail size={26} aria-hidden /></span>
-              <h2 className="mt-5 font-display text-3xl font-[800]">Check your inbox</h2>
+              <span className="grid h-14 w-14 place-items-center rounded-md bg-tint"><Mail size={26} aria-hidden /></span>
+              <h2 className="mt-5 text-3xl font-extrabold">Check your inbox</h2>
               <p className="mt-2 text-muted">
                 {sent === 'confirm' && 'We sent a link to confirm your email. Open it on this device and your journey will sync.'}
                 {sent === 'magic' && 'We sent a sign-in link. Open it on this device to sign in.'}
@@ -135,15 +130,15 @@ export default function Auth({ mode }: { mode: Mode }) {
                       <button key={a.id} type="button" aria-pressed={age === a.id} onClick={() => { setAge(a.id); if (a.id === '10-12') actions.setSettings({ ageBand: a.id }) }} className={cx('chip h-12 justify-center text-sm', age === a.id && 'chip-on')}>{a.label}</button>
                     ))}
                   </div>
-                  <p className="mt-2 text-xs text-muted">We only keep an age range — never your birthday.</p>
+                  <p className="mt-2 text-sm text-muted">We only keep an age range — never your birthday.</p>
                 </fieldset>
               )}
 
               {mode === 'update' && !user && (
-                <p role="status" className="rounded-xl bg-soft p-3 text-sm">Open the reset link from your email on this device first. If it has expired, <Link to="/reset" className="underline">ask for a new one</Link>.</p>
+                <p role="status" className="rounded-md bg-soft p-3 text-sm">Open the reset link from your email on this device first. If it has expired, <Link to="/reset" className="underline">ask for a new one</Link>.</p>
               )}
               {under13 ? (
-                <div className="rounded-2xl border-2 border-ink bg-tint/60 p-5" role="status">
+                <div className="rounded-md border border-edge bg-tint/60 p-5" role="status">
                   <p className="flex items-center gap-2 font-bold"><ShieldCheck size={18} aria-hidden /> You can use everything as a guest</p>
                   <p className="mt-2 text-sm">Accounts are for ages 13 and up, to keep things safe. As a guest you can take the quiz, try missions, build goals and track your journey — it’s all saved on this device.</p>
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -166,7 +161,7 @@ export default function Auth({ mode }: { mode: Mode }) {
                         {mode === 'signin' && <Link to="/reset" className="text-sm underline">Forgot it?</Link>}
                       </div>
                       <input id="pw" type="password" className="field" required minLength={8} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} aria-describedby={mode !== 'signin' ? 'pw-hint' : undefined} />
-                      {mode !== 'signin' && <p id="pw-hint" className="mt-1 text-xs text-muted">At least 8 characters, with letters and numbers.</p>}
+                      {mode !== 'signin' && <p id="pw-hint" className="mt-1 text-sm text-muted">At least 8 characters, with letters and numbers.</p>}
                     </div>
                   )}
                   {mode === 'signup' && (
@@ -177,7 +172,7 @@ export default function Auth({ mode }: { mode: Mode }) {
                       <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--primary)]" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> <span>I’ve read the <Link to="/privacy" className="underline" target="_blank">privacy page</Link> and <Link to="/terms" className="underline" target="_blank">terms</Link>.</span></label>
                     </div>
                   )}
-                  {error && <p role="alert" className="rounded-xl border-2 border-accent bg-accent/10 p-3 text-sm font-medium">{error}</p>}
+                  {error && <p role="alert" className="rounded-md border-2 border-accent bg-accent/10 p-3 text-sm font-medium">{error}</p>}
                   <button type="submit" className="btn btn-primary w-full" disabled={busy || (mode !== 'update' && !email)}>
                     {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : mode === 'reset' ? <Mail size={18} aria-hidden /> : <KeyRound size={18} aria-hidden />}
                     {mode === 'signin' ? (magic ? 'Email me a sign-in link' : 'Sign in') : mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Save new password'}
@@ -188,7 +183,7 @@ export default function Auth({ mode }: { mode: Mode }) {
                 </>
               )}
 
-              <p className="border-t-2 border-ink/10 pt-4 text-center text-sm text-muted">
+              <p className="border-t border-line pt-4 text-center text-sm text-muted">
                 {mode === 'signin' && <>New here? <Link to="/signup" className="font-semibold text-ink underline">Create a free account</Link></>}
                 {mode === 'signup' && <>Already have one? <Link to="/signin" className="font-semibold text-ink underline">Sign in</Link></>}
                 {(mode === 'reset' || mode === 'update') && <Link to="/signin" className="font-semibold text-ink underline">Back to sign in</Link>}

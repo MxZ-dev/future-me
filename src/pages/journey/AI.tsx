@@ -12,12 +12,12 @@ export default function AI() {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Companion</p>
-            <h1 className="mt-2 font-display text-5xl font-[900] leading-[.95] tracking-[-.03em]">Think it through <em className="font-[400]">together.</em></h1>
+            <h1 className="mt-2 text-5xl font-extrabold leading-[.95] ">Think it through <em className="">together.</em></h1>
             <p className="mt-3 max-w-xl text-muted">Vision → plan → action → reflection → progress. It suggests; you decide. It knows only what you’ve saved in Future Me.</p>
           </div>
           {chat.list.length > 0 && <button className="btn btn-ghost btn-sm" onClick={() => { if (confirm('Clear this conversation?')) getState().ai.forEach((m) => actions.remove('ai', m.id)) }}><Trash2 size={16} aria-hidden /> Clear chat</button>}
         </header>
-        <div className="tex-glass overflow-hidden rounded-[22px] border-2 border-ink">
+        <div className="overflow-hidden rounded-md border border-edge">
           <ChatPanel {...chat} full />
         </div>
         {!chat.signedIn && <p className="text-sm text-muted">You’re using the on-device guide. <Link to="/signin" className="font-semibold underline">Sign in</Link> (13+) for the full AI companion.</p>}

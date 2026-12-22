@@ -87,11 +87,11 @@ export default function Settings() {
       <div className="space-y-8 px-5 py-8 lg:px-0 lg:py-10">
         <header>
           <p className="eyebrow">Settings</p>
-          <h1 className="mt-2 font-display text-5xl font-[200] tracking-[-.02em] sm:text-6xl">Make it <span className="font-[900] italic">yours</span>.</h1>
+          <h1 className="mt-2 text-5xl sm:text-6xl">Make it <span className="font-extrabold ">yours</span>.</h1>
         </header>
 
         <section className="card p-6 sm:p-8" aria-labelledby="s-you">
-          <SectionTitle kicker="About you"><span id="s-you">You</span></SectionTitle>
+          <SectionTitle><span id="s-you">You</span></SectionTitle>
           <div className="mt-5 grid gap-6 md:grid-cols-2">
             <div>
               <label htmlFor="nm" className="label">What should we call you? <span className="text-muted">(a first name or nickname)</span></label>
@@ -107,38 +107,38 @@ export default function Settings() {
                   <button key={a.id} type="button" aria-pressed={settings.ageBand === a.id} onClick={() => setAge(a.id)} className={cx('chip h-11 px-4', settings.ageBand === a.id && 'chip-on')}>{a.label}</button>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-muted">We only keep an age range, never your birthday.</p>
+              <p className="mt-2 text-sm text-muted">We only keep an age range, never your birthday.</p>
             </fieldset>
-            <div className="md:col-span-2"><CountryPicker /><p className="mt-2 text-xs text-muted">Changes salaries, exams and roadmaps to match where you live.</p></div>
+            <div className="md:col-span-2"><CountryPicker /><p className="mt-2 text-sm text-muted">Changes salaries, exams and roadmaps to match where you live.</p></div>
           </div>
         </section>
 
         <section className="card p-6 sm:p-8" aria-labelledby="s-sound">
-          <SectionTitle kicker="Sound"><span id="s-sound">Sound & mood</span></SectionTitle>
+          <SectionTitle><span id="s-sound">Sound & mood</span></SectionTitle>
           <div className="mt-5 flex items-center justify-between gap-4">
             <p className="flex items-center gap-2"><Volume2 size={18} aria-hidden /> Sounds <span className="text-sm text-muted">— off by default; only when you save or finish something</span></p>
-            <button role="switch" aria-checked={settings.sound} aria-label="Sound" onClick={toggleSound} className={cx('relative h-8 w-14 shrink-0 rounded-full border-2 border-ink transition-colors', settings.sound ? 'bg-primary' : 'bg-soft')}>
-              <span className={cx('absolute top-0.5 h-6 w-6 rounded-full border-2 border-ink bg-surface transition-all', settings.sound ? 'right-0.5' : 'left-0.5')} />
+            <button role="switch" aria-checked={settings.sound} aria-label="Sound" onClick={toggleSound} className={cx('relative h-8 w-14 shrink-0 rounded-full border border-edge transition-colors', settings.sound ? 'bg-primary' : 'bg-soft')}>
+              <span className={cx('absolute top-0.5 h-6 w-6 rounded-full border border-edge bg-surface transition-all', settings.sound ? 'right-0.5' : 'left-0.5')} />
             </button>
           </div>
           <p className="label mt-6">Ambient mood for Vision & Reflections</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {MOODS.map((m) => (
               <button key={m.id} type="button" aria-pressed={settings.mood === m.id} onClick={() => actions.setSettings({ mood: m.id })}
-                className={cx('flex flex-col items-start rounded-2xl border-2 p-3 text-left transition-colors', settings.mood === m.id ? 'border-ink bg-tint' : 'border-transparent bg-soft hover:border-ink/30')}>
-                <m.icon size={18} aria-hidden /><span className="mt-1 font-semibold">{m.label}</span><span className="text-xs text-muted">{m.hint}</span>
+                className={cx('flex flex-col items-start rounded-md border-2 p-3 text-left transition-colors', settings.mood === m.id ? 'border-ink bg-tint' : 'border-transparent bg-soft hover:border-ink/30')}>
+                <m.icon size={18} aria-hidden /><span className="mt-1 font-semibold">{m.label}</span><span className="text-sm text-muted">{m.hint}</span>
               </button>
             ))}
           </div>
         </section>
 
         <section className="card p-6 sm:p-8" aria-labelledby="s-acc">
-          <SectionTitle kicker="Account"><span id="s-acc">Account & sync</span></SectionTitle>
-          <div className="mt-5 flex items-start gap-3 rounded-2xl bg-soft p-4" role="status">
+          <SectionTitle><span id="s-acc">Account & sync</span></SectionTitle>
+          <div className="mt-5 flex items-start gap-3 rounded-md bg-soft p-4" role="status">
             {sync === 'offline' || sync === 'error' ? <CloudOff size={20} aria-hidden className="mt-0.5 shrink-0" /> : user ? <Cloud size={20} aria-hidden className="mt-0.5 shrink-0" /> : <UserRound size={20} aria-hidden className="mt-0.5 shrink-0" />}
             <div className="flex-1">
               <p>{SYNC_TEXT[sync]}</p>
-              {user && <p className="mt-1 text-xs text-muted">Signed in{user.email ? ` as ${user.email}` : ''}</p>}
+              {user && <p className="mt-1 text-sm text-muted">Signed in{user.email ? ` as ${user.email}` : ''}</p>}
             </div>
             {user && (sync === 'error' || sync === 'offline') && <button className="btn btn-sm" onClick={retrySync}><RefreshCw size={15} aria-hidden /> Retry</button>}
           </div>
@@ -157,7 +157,7 @@ export default function Settings() {
         </section>
 
         <section className="card p-6 sm:p-8" aria-labelledby="s-data">
-          <SectionTitle kicker="Privacy"><span id="s-data">Your data</span></SectionTitle>
+          <SectionTitle><span id="s-data">Your data</span></SectionTitle>
           <p className="mt-3 flex items-start gap-2 text-sm text-muted"><ShieldCheck size={18} aria-hidden className="mt-0.5 shrink-0" /> Your journey is private. There are no public profiles and no one else can message you. <Link to="/privacy" className="underline">Read the privacy page</Link></p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button className="btn" onClick={exportData}><Download size={17} aria-hidden /> Download my data</button>
@@ -166,14 +166,14 @@ export default function Settings() {
           </div>
 
           {confirm === 'reset' && (
-            <div className="mt-5 rounded-2xl border-2 border-ink p-4" role="alertdialog" aria-labelledby="cr-t">
+            <div className="mt-5 rounded-md border border-edge p-4" role="alertdialog" aria-labelledby="cr-t">
               <p id="cr-t" className="font-semibold">Clear everything saved on this device?</p>
               <p className="mt-1 text-sm text-muted">{user ? 'Your account keeps a copy; it will sync back next time you sign in.' : 'As a guest, this can’t be undone. Download your data first if you want to keep it.'}</p>
               <div className="mt-3 flex gap-2"><button className="btn btn-sm btn-primary" onClick={reset}>Yes, clear it</button><button className="btn btn-sm" onClick={() => setConfirm('')}>Cancel</button></div>
             </div>
           )}
           {confirm === 'delete' && (
-            <div className="mt-5 rounded-2xl border-2 border-accent p-4" role="alertdialog" aria-labelledby="cd-t">
+            <div className="mt-5 rounded-md border-2 border-accent p-4" role="alertdialog" aria-labelledby="cd-t">
               <p id="cd-t" className="font-semibold">Delete your account and everything in it?</p>
               <p className="mt-1 text-sm text-muted">Your profile, quiz results, goals, reflections and chats are removed for good. Type <strong>DELETE</strong> to confirm.</p>
               <label className="sr-only" htmlFor="del">Type DELETE to confirm</label>

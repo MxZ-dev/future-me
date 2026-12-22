@@ -12,7 +12,9 @@ import { actions, useStore } from '../lib/store'
 import { play } from '../lib/sound'
 import CountryPicker from './CountryPicker'
 import { cx, toast } from './ui'
-import { confettiFrom, Starfield } from './fx'
+import { an, lowerName } from '../lib/words'
+import { lineVars } from '../lib/lines'
+import { confettiFrom } from './fx'
 
 function useProgress(slug: string) {
   const rec = useStore((s) => s.roadmaps.find((r) => r.slug === slug))
@@ -36,7 +38,7 @@ function Tick({ on, onClick, label }: { on: boolean; onClick: () => void; label:
   }
   return (
     <button type="button" role="checkbox" aria-checked={on} aria-label={label} onClick={click}
-      className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-ink transition-all active:scale-90', on ? 'bg-lime text-night shadow-[2px_2px_0_var(--shadow-c)]' : 'bg-surface hover:bg-soft')}>
+      className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-md border border-edge transition-all active:scale-90', on ? 'bg-go text-night ' : 'bg-surface hover:bg-soft')}>
       <span ref={ref} className="grid place-items-center">{on && <Check size={18} strokeWidth={3} aria-hidden />}</span>
     </button>
   )
@@ -72,12 +74,10 @@ export default function Roadmap({ career }: { career: Career }) {
   }, [hereIdx, stagesDone, stages.length])
 
   return (
-    <section id="roadmap" className="dark-band relative scroll-mt-28 overflow-hidden border-y-2 border-ink" aria-labelledby="roadmap-h">
-      <Starfield density={0.00012} />
-      <div className="relative mx-auto max-w-6xl px-5 py-g6">
-        <p className="eyebrow">How do I get there?</p>
+    <section id="roadmap" className="dark-band ln line-scope relative scroll-mt-28 overflow-hidden" style={lineVars(career.category)} aria-labelledby="roadmap-h">
+      <div className="relative mx-auto max-w-[1440px] px-5 sm:px-10 py-g6">
         <h2 id="roadmap-h" className="mt-g2 max-w-4xl display text-4xl sm:text-6xl">
-          Your road to <span className="font-display font-[400] normal-case italic tracking-[-.02em] gradient-text">{career.name.toLowerCase()}</span>
+          How to become {an(career.name).split(' ')[0]} <span className="hl">{lowerName(career.name)}</span>
         </h2>
         <p className="mt-g2 max-w-2xl text-ink/80">One common route, adjusted for your country. Times are approximate — people take faster, slower and completely different paths.</p>
 
@@ -94,28 +94,28 @@ export default function Roadmap({ career }: { career: Career }) {
         </div>
 
         <div className="mt-10">
-          <h3 className="flex items-center gap-2 font-wide text-lg font-[800]"><GitBranch size={18} aria-hidden className="text-accent" /> Different ways to get there</h3>
+          <h3 className="flex items-center gap-2 text-lg font-extrabold"><GitBranch size={18} aria-hidden className="text-accent" /> Different ways to get there</h3>
           <p className="mt-1 text-sm text-muted">Paths split and rejoin. Pick one to see how it works.</p>
           <div className="mt-4 grid items-center gap-3 sm:grid-cols-[auto_56px_1fr_56px_auto] sm:gap-0">
-            <span className="relative flex items-center gap-2 justify-self-start rounded-full border-2 border-ink bg-primary px-4 py-2 text-sm font-bold text-on-primary"><span className="absolute inset-0 animate-ping rounded-full bg-primary/40" aria-hidden /><MapPin size={16} aria-hidden className="relative" /> <span className="relative">You</span></span>
+            <span className="relative flex items-center gap-2 justify-self-start rounded-full border border-edge bg-primary px-4 py-2 text-sm font-bold text-on-primary"><span className="absolute inset-0 animate-ping rounded-full bg-primary/40" aria-hidden /><MapPin size={16} aria-hidden className="relative" /> <span className="relative">You</span></span>
             <Branches n={lanes.length} side="out" active={lane} />
             <ul className="space-y-2" role="list">
               {lanes.map((l, i) => (
                 <li key={l}>
                   <button type="button" aria-pressed={lane === i} onClick={() => pickLane(i)}
-                    className={cx('flex h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 text-left text-sm transition-all', lane === i ? 'border-lime bg-tint font-semibold shadow-[4px_4px_0_var(--color-lime)]' : 'border-ink/20 bg-surface hover:translate-x-1 hover:border-ink/60')}>
-                    <span className={cx('grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-ink text-[11px] font-bold', i === 0 ? 'bg-accent text-on-accent' : 'bg-surface')}>{i === 0 ? '1' : String.fromCharCode(64 + i)}</span>
+                    className={cx('flex h-14 w-full items-center gap-3 rounded-md border-2 px-4 text-left text-sm transition-all', lane === i ? 'border-lc bg-soft font-semibold' : 'border-line bg-surface hover:border-ink')}>
+                    <span className={cx('grid h-6 w-6 shrink-0 place-items-center rounded-full border border-edge text-sm font-bold', i === 0 ? 'bg-accent text-on-accent' : 'bg-surface')}>{i === 0 ? '1' : String.fromCharCode(64 + i)}</span>
                     <span className="line-clamp-2">{l}</span>
                   </button>
                 </li>
               ))}
             </ul>
             <Branches n={lanes.length} side="in" active={lane} />
-            <span className="flex items-center gap-2 justify-self-start rounded-full border-2 border-ink bg-accent px-4 py-2 text-sm font-bold text-on-accent sm:justify-self-end"><Flag size={16} aria-hidden /> {career.name}</span>
+            <span className="flex items-center gap-2 justify-self-start rounded-full border border-edge bg-accent px-4 py-2 text-sm font-bold text-on-accent sm:justify-self-end"><Flag size={16} aria-hidden /> {career.name}</span>
           </div>
           <AnimatePresence mode="wait">
             {lane > 0 && (
-              <motion.div key={lane} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 flex flex-col gap-3 rounded-2xl border-2 border-dashed border-ink/40 p-4 sm:flex-row sm:items-center">
+              <motion.div key={lane} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 flex flex-col gap-3 rounded-md border border-dashed border-edge p-4 sm:flex-row sm:items-center">
                 <Shuffle size={20} aria-hidden className="shrink-0 text-accent" />
                 <p className="flex-1 text-sm"><span className="font-semibold">Another way in: </span>{lanes[lane]}. It can take a different amount of time, and the details depend on your country — ask a school counsellor or someone working in the field.</p>
                 <Link to={`/journey/goals?new=${encodeURIComponent(career.slug)}`} className="btn btn-sm">Make it a goal</Link>
@@ -124,10 +124,10 @@ export default function Roadmap({ career }: { career: Career }) {
           </AnimatePresence>
         </div>
 
-        <h3 id="roadmap-stages" className="mt-g5 scroll-mt-28 font-wide text-lg font-[800]">The most common route, step by step</h3>
+        <h3 id="roadmap-stages" className="mt-g5 scroll-mt-28 text-lg font-extrabold">The most common route, step by step</h3>
         <ol className="relative mt-5 space-y-4 pl-12 sm:pl-16">
-          <div className="absolute bottom-6 left-[15px] top-6 w-1.5 rounded-full bg-soft sm:left-[23px]" aria-hidden>
-            <div ref={line} className="h-full w-full origin-top rounded-full shadow-[0_0_18px_rgb(200_245_96/.7)]" style={{ transform: 'scaleY(0)', background: 'linear-gradient(var(--color-lime), var(--color-sunrise))' }} />
+          <div className="absolute bottom-6 left-[15px] top-6 w-2 bg-line sm:left-[20px]" aria-hidden>
+            <div ref={line} className="h-full w-full origin-top rounded-full " style={{ transform: 'scaleY(0)', background: 'var(--lc)' }} />
           </div>
           {stages.map((s, i) => {
             const isOpen = open === s.id
@@ -137,31 +137,31 @@ export default function Roadmap({ career }: { career: Career }) {
             return (
               <li key={s.id} className="relative">
                 <motion.span initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ type: 'spring', stiffness: 380, damping: 14, delay: i * 0.08 }}
-                  className={cx('absolute -left-12 top-4 grid h-9 w-9 place-items-center rounded-full border-2 border-ink font-wide text-sm font-[800] sm:-left-16 sm:h-12 sm:w-12',
-                  ticked || past ? 'bg-lime text-night' : here ? 'bg-primary text-on-primary shadow-[0_0_0_6px_rgb(154_131_255/.3)]' : 'bg-surface')} aria-hidden>
+                  className={cx('absolute -left-12 top-4 grid h-9 w-9 place-items-center rounded-full border border-edge text-sm font-extrabold sm:-left-16 sm:h-12 sm:w-12',
+                  ticked || past ? 'border-0 bg-primary text-on-primary' : here ? 'border-0 bg-white text-night' : 'border-[5px] border-lc bg-bg')} aria-hidden>
                   {ticked ? <Check size={18} strokeWidth={3} /> : here ? <MapPin size={18} /> : i + 1}
                 </motion.span>
                 <motion.div initial={{ opacity: 0, x: 34 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: i * 0.05 }}
-                  className={cx('card overflow-hidden', here && 'ring-4 ring-primary/40')}>
+                  className={cx('card overflow-hidden', here && 'border-lc')}>
                   <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)} className="flex w-full items-center gap-4 p-5 text-left">
                     <span className="flex-1">
-                      <span className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted">
+                      <span className="flex flex-wrap items-center gap-2 font-mono text-sm text-muted">
                         {s.when}{here && <span className="rounded-full bg-primary px-2 py-0.5 text-on-primary">You are here</span>}
                       </span>
-                      <span className="mt-1 block font-wide text-lg font-[800] sm:text-xl">{s.title}</span>
+                      <span className="mt-1 block text-lg font-extrabold sm:text-xl">{s.title}</span>
                     </span>
                     <ChevronDown size={20} aria-hidden className={cx('shrink-0 transition-transform', isOpen && 'rotate-180')} />
                   </button>
                   <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden">
-                        <div className="space-y-4 border-t-2 border-ink/10 px-5 pb-5 pt-4">
+                        <div className="space-y-4 border-t border-line px-5 pb-5 pt-4">
                           <p>{s.what}</p>
                           <button type="button" aria-expanded={why.has(s.id)} onClick={() => setWhy((w) => { const n = new Set(w); if (n.has(s.id)) n.delete(s.id); else n.add(s.id); return n })}
                             className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline">
                             <HelpCircle size={16} aria-hidden /> Why this step?
                           </button>
-                          {why.has(s.id) && <p className="rounded-xl bg-tint p-3 text-sm">{s.why}</p>}
+                          {why.has(s.id) && <p className="rounded-md bg-tint p-3 text-sm">{s.why}</p>}
                           <div>
                             <p className="label">Skills that grow here</p>
                             <div className="flex flex-wrap gap-1.5">
@@ -172,9 +172,9 @@ export default function Roadmap({ career }: { career: Career }) {
                             </div>
                             <AnimatePresence>
                               {skill?.stage === s.id && SKILL_INFO[skill.name] && (
-                                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative mt-3 rounded-2xl border-2 border-ink bg-tint p-4">
-                                  <button type="button" onClick={() => setSkill(null)} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-lg hover:bg-soft" aria-label="Close skill card"><X size={16} /></button>
-                                  <p className="font-wide font-[800]">{skill.name}</p>
+                                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative mt-3 rounded-md border border-edge bg-tint p-4">
+                                  <button type="button" onClick={() => setSkill(null)} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-md hover:bg-soft" aria-label="Close skill card"><X size={16} /></button>
+                                  <p className="font-extrabold">{skill.name}</p>
                                   <p className="mt-1 text-sm"><span className="font-semibold">Why it matters: </span>{SKILL_INFO[skill.name]!.why}</p>
                                   <p className="mt-2 text-sm font-semibold">How to practise</p>
                                   <ul className="mt-1 space-y-1 text-sm">{SKILL_INFO[skill.name]!.practise.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden />{x}</li>)}</ul>
@@ -188,7 +188,7 @@ export default function Roadmap({ career }: { career: Career }) {
                               <p className="text-sm">{places.join(' · ')}</p>
                             </div>
                           )}
-                          <div className="flex items-start gap-3 rounded-xl border-2 border-dashed border-ink/30 p-3">
+                          <div className="flex items-start gap-3 rounded-md border border-dashed border-edge p-3">
                             <Flag size={18} aria-hidden className="mt-0.5 shrink-0 text-accent" />
                             <div className="flex-1">
                               <p className="text-sm"><span className="font-semibold">Start here: </span>{s.start}</p>
@@ -216,15 +216,15 @@ export default function Roadmap({ career }: { career: Career }) {
 
         {now && (
           <div className="mt-g5">
-            <h3 className="display text-3xl">What can I do <span className="gradient-text">right now?</span></h3>
+            <h3 className="display text-3xl">What can I do <span className="hl">right now?</span></h3>
             <p className="mt-1 text-muted">Small, real steps. Tick them off — they count towards your exploration streak.</p>
             <ul className="mt-5 grid gap-4 md:grid-cols-3">
               {([['today', 'Today', now.today, Sun], ['week', 'This week', now.week, CalendarDays], ['month', 'This month', now.month, CalendarCheck]] as const).map(([id, label, text, I]) => {
                 const key = `now:${id}`
                 const on = done.has(key)
                 return (
-                  <motion.li key={id} layout className={cx('card flex flex-col gap-3 p-g3 transition-colors', on && 'border-lime bg-tint')}>
-                    <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-muted"><I size={16} aria-hidden /> {label}</span>
+                  <motion.li key={id} layout className={cx('card flex flex-col gap-3 p-g3 transition-colors', on && 'bg-soft')}>
+                    <span className="inline-flex items-center gap-2 font-mono text-sm font-semibold text-muted"><I size={16} aria-hidden /> {label}</span>
                     <p className={cx('flex-1', on && 'text-muted line-through decoration-2')}>{text}</p>
                     <span className="flex items-center gap-2 text-sm font-semibold"><Tick on={on} onClick={() => toggle(key, label)} label={`Mark “${label}” task as done`} /> {on ? 'Done' : 'Mark done'}</span>
                   </motion.li>
@@ -236,15 +236,15 @@ export default function Roadmap({ career }: { career: Career }) {
 
         <div className="mt-g5 grid gap-g3 md:grid-cols-3">
           <div className="card p-g3">
-            <h3 className="flex items-center gap-2 font-wide text-lg font-[800]"><Shuffle size={18} aria-hidden /> Other ways in</h3>
+            <h3 className="flex items-center gap-2 text-lg font-extrabold"><Shuffle size={18} aria-hidden /> Other ways in</h3>
             <ul className="mt-3 space-y-2 text-sm">{route.otherWays.map((w) => <li key={w} className="flex gap-2"><span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{w}</li>)}</ul>
           </div>
           <div className="card p-g3">
-            <h3 className="flex items-center gap-2 font-wide text-lg font-[800]"><Info size={18} aria-hidden /> Things to know</h3>
+            <h3 className="flex items-center gap-2 text-lg font-extrabold"><Info size={18} aria-hidden /> Things to know</h3>
             <ul className="mt-3 space-y-2 text-sm">{route.thingsToKnow.map((w) => <li key={w} className="flex gap-2"><span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />{w}</li>)}</ul>
           </div>
           <div className="card p-g3">
-            <h3 className="flex items-center gap-2 font-wide text-lg font-[800]"><ArrowUpRight size={18} aria-hidden /> What comes after?</h3>
+            <h3 className="flex items-center gap-2 text-lg font-extrabold"><ArrowUpRight size={18} aria-hidden /> What comes after?</h3>
             <p className="mt-3 text-sm">{route.grow}</p>
             {career.specialisations.length > 0 && <p className="label mt-4">Branch into</p>}
             <div className="flex flex-wrap gap-1.5">
@@ -257,32 +257,32 @@ export default function Roadmap({ career }: { career: Career }) {
           </div>
         </div>
 
-        <div className="shine-border mt-g4 flex flex-col gap-4 rounded-[26px] border-2 border-ink bg-primary p-g3 text-on-primary sm:flex-row sm:items-center sm:p-g4">
+        <div className="mt-g4 flex flex-col gap-4 rounded-md border border-edge bg-primary p-g3 text-on-primary sm:flex-row sm:items-center sm:p-g4">
           <Target size={32} aria-hidden className="shrink-0" />
           <div className="flex-1">
-            <p className="font-wide text-xl font-[800]">Your next step</p>
+            <p className="text-xl font-extrabold">Your next step</p>
             <p className="opacity-90">{stages[hereIdx]?.start}</p>
           </div>
-          <Link to={`/journey/goals?new=${encodeURIComponent(career.slug)}`} className="btn rounded-full border-on-primary bg-on-primary text-primary">Make it a goal</Link>
+          <Link to={`/journey/goals?new=${encodeURIComponent(career.slug)}`} className="btn border-on-primary bg-on-primary text-primary">Make it a goal</Link>
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {mission ? (
             <Link to={`/try/${mission.id}`} className="card card-hover group flex items-center gap-4 p-5">
               <Swords size={24} aria-hidden className="shrink-0 text-accent" />
-              <span className="flex-1"><span className="block font-wide font-[800]">Not sure yet? Try it yourself</span><span className="text-sm text-muted">{mission.title} · about {mission.minutes} minutes</span></span>
+              <span className="flex-1"><span className="block font-extrabold">Not sure yet? Try it yourself</span><span className="text-sm text-muted">{mission.title} · about {mission.minutes} minutes</span></span>
               <ArrowRight size={18} className="arrow-nudge" aria-hidden />
             </Link>
           ) : (
             <Link to="/try" className="card card-hover group flex items-center gap-4 p-5">
               <Swords size={24} aria-hidden className="shrink-0 text-accent" />
-              <span className="flex-1 font-wide font-[800]">Try a career mission</span>
+              <span className="flex-1 font-extrabold">Try a career mission</span>
               <ArrowRight size={18} className="arrow-nudge" aria-hidden />
             </Link>
           )}
           <Link to={`/careers/c/${career.category}`} className="card card-hover group flex items-center gap-4 p-5">
             <Compass size={24} aria-hidden className="shrink-0 text-primary" />
-            <span className="flex-1"><span className="block font-wide font-[800]">Explore more careers like this</span><span className="text-sm text-muted">You don’t have to choose just one.</span></span>
+            <span className="flex-1"><span className="block font-extrabold">Explore more careers like this</span><span className="text-sm text-muted">You don’t have to choose just one.</span></span>
             <ArrowRight size={18} className="arrow-nudge" aria-hidden />
           </Link>
         </div>
@@ -300,8 +300,8 @@ function Branches({ n, side, active }: { n: number; side: 'out' | 'in'; active: 
     <svg className="hidden h-full w-full sm:block" viewBox={`0 0 56 ${h}`} preserveAspectRatio="none" style={{ height: h }} aria-hidden>
       {Array.from({ length: n }, (_, i) => {
         const y = i * (lane + gap) + lane / 2
-        const d = side === 'out' ? `M0 ${mid} C28 ${mid}, 28 ${y}, 56 ${y}` : `M0 ${y} C28 ${y}, 28 ${mid}, 56 ${mid}`
-        return <path key={i} d={d} fill="none" stroke={i === active ? 'var(--color-lime)' : 'var(--ink)'} strokeWidth={i === active ? 3 : 1.5} strokeDasharray={i === 0 ? undefined : '4 4'} opacity={i === active ? 1 : 0.45} vectorEffect="non-scaling-stroke" />
+        const d = side === 'out' ? `M0 ${mid} H10 L46 ${y} H56` : `M0 ${y} H10 L46 ${mid} H56`
+        return <path key={i} d={d} fill="none" stroke={i === active ? 'var(--lc)' : 'var(--edge)'} strokeWidth={i === active ? 7 : 3} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       })}
     </svg>
   )

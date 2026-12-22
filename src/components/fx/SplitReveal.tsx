@@ -4,8 +4,7 @@ import { cx } from '../ui'
 
 /**
  * Heading that rises in word by word behind a mask.
- * Wrap a word in *asterisks* to render it as the serif-italic "feeling" word,
- * or in _underscores_ for the violet→sunrise gradient.
+ * Words in *asterisks* or _underscores_ take the sign accent colour.
  */
 export default function SplitReveal({ text, as: Tag = 'h2', className, delay = 0, once = true, wordClass }: {
   text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string; delay?: number; once?: boolean; wordClass?: string
@@ -26,9 +25,9 @@ export default function SplitReveal({ text, as: Tag = 'h2', className, delay = 0
             return (
               <span key={n} className="inline-block overflow-hidden pb-[.08em] align-bottom">
                 <motion.span
-                  className={cx('inline-block', italic && 'font-display font-[500] normal-case italic tracking-[-.01em]', grad && 'gradient-text', wordClass)}
-                  initial={reduce ? false : { y: '110%', rotate: 4 }}
-                  whileInView={{ y: '0%', rotate: 0 }}
+                  className={cx('inline-block', (italic || grad) && 'hl', wordClass)}
+                  initial={reduce ? false : { y: '110%' }}
+                  whileInView={{ y: '0%' }}
                   viewport={{ once }}
                   transition={{ duration: 0.8, delay: delay + n * 0.06, ease: EASE }}
                 >

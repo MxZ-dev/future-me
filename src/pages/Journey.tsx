@@ -25,15 +25,14 @@ const NAV = [
 
 export default function Journey() {
   return (
-    <div className="mx-auto max-w-7xl lg:grid lg:grid-cols-[220px_1fr] lg:gap-8 lg:px-5">
-      <nav aria-label="My Journey" className="sticky top-[84px] z-20 px-3 pt-2 lg:top-28 lg:h-fit lg:px-0 lg:pt-g5">
-        <p className="eyebrow hidden px-3 pb-3 text-[11px] lg:block">My Journey</p>
-        <ul className="flex gap-1 overflow-x-auto rounded-full border-2 border-ink bg-surface/90 p-1 backdrop-blur [scrollbar-width:none] lg:flex-col lg:rounded-[21px] lg:p-2">
+    <div className="mx-auto max-w-[1440px] lg:grid lg:grid-cols-[200px_1fr] lg:gap-g4 lg:px-10">
+      <nav aria-label="My Journey" className="sticky top-16 z-20 border-b border-line bg-bg lg:top-24 lg:mt-10 lg:h-fit lg:border-0">
+        <ul className="flex gap-1 overflow-x-auto px-3 py-1.5 [scrollbar-width:none] lg:flex-col lg:p-0">
           {NAV.map((n) => (
             <li key={n.to} className="shrink-0">
-              <NavLink to={n.to} end={n.end} className={({ isActive }) => cx('relative flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors lg:rounded-xl', isActive ? 'text-bg' : 'text-muted hover:bg-soft hover:text-ink')}>
+              <NavLink to={n.to} end={n.end} className={({ isActive }) => cx('relative flex items-center gap-2.5 min-h-11 rounded-md px-3 font-semibold transition-colors', isActive ? 'text-bg' : 'text-muted hover:bg-soft hover:text-ink')}>
                 {({ isActive }) => (<>
-                  {isActive && <motion.span layoutId="journey-pill" className="absolute inset-0 rounded-full bg-ink lg:rounded-xl" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+                  {isActive && <motion.span layoutId="journey-pill" className="absolute inset-0 rounded-md bg-ink" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
                   <n.icon size={17} aria-hidden className="relative" /> <span className="relative">{n.label}</span>
                 </>)}
               </NavLink>

@@ -51,20 +51,20 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
 
   let lastGroup = ''
   return (
-    <motion.div className="fixed inset-0 z-[70] flex items-start justify-center bg-night/55 px-4 pt-[12vh] backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
+    <motion.div className="fixed inset-0 z-[70] flex items-start justify-center bg-night/55 px-4 pt-[12vh] " initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
       <motion.div
         role="dialog" aria-modal="true" aria-label="Search Future Me"
-        className="w-full max-w-xl overflow-hidden rounded-[21px] border-2 border-ink bg-surface shadow-[8px_8px_0_var(--shadow-c)]"
+        className="w-full max-w-xl overflow-hidden rounded-md border border-edge bg-surface "
         initial={{ y: -21, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: -13, scale: 0.98 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b-2 border-ink px-4">
+        <div className="flex items-center gap-3 border-b border-line px-4">
           <Search size={20} aria-hidden className="text-muted" />
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey}
             role="combobox" aria-expanded aria-controls="cmdk-list" aria-activedescendant={items[active] ? `cmdk-${items[active].id}` : undefined}
             aria-label="Search careers, missions and pages" placeholder="Search careers, missions, pages…"
             className="h-16 w-full bg-transparent text-lg outline-none placeholder:text-muted/70" />
-          <kbd className="hidden rounded-md border border-ink/30 px-1.5 py-0.5 font-mono text-[11px] text-muted sm:block">esc</kbd>
+          <kbd className="hidden rounded-md border border-ink/30 px-1.5 py-0.5 font-mono text-sm text-muted sm:block">esc</kbd>
         </div>
         <ul id="cmdk-list" ref={listRef} role="listbox" className="max-h-[52vh] overflow-y-auto p-2" data-lenis-prevent>
           {items.length === 0 && <li className="px-3 py-6 text-center text-muted">Nothing yet. Try “animals”, “code” or “law”.</li>}
@@ -72,13 +72,13 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
             const head = it.group !== lastGroup ? (lastGroup = it.group) : null
             return (
               <li key={it.id} role="presentation">
-                {head && <p className="eyebrow px-3 pb-1 pt-3 text-[10px]">{head}</p>}
+                {head && <p className="eyebrow px-3 pb-1 pt-3 text-sm">{head}</p>}
                 <div id={`cmdk-${it.id}`} role="option" aria-selected={i === active}
                   onMouseEnter={() => setActive(i)} onClick={() => go(it)}
-                  className={cx('flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-colors', i === active ? 'bg-ink text-bg' : 'hover:bg-soft')}>
-                  <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-lg', i === active ? 'bg-primary text-on-primary' : 'bg-tint')}><it.icon size={17} aria-hidden /></span>
+                  className={cx('flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 transition-colors', i === active ? 'bg-ink text-bg' : 'hover:bg-soft')}>
+                  <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-md', i === active ? 'bg-primary text-on-primary' : 'bg-tint')}><it.icon size={17} aria-hidden /></span>
                   <span className="min-w-0 flex-1 truncate font-semibold">{it.label}</span>
-                  <span className={cx('shrink-0 text-xs', i === active ? 'opacity-80' : 'text-muted')}>{it.hint}</span>
+                  <span className={cx('shrink-0 text-sm', i === active ? 'opacity-80' : 'text-muted')}>{it.hint}</span>
                   {i === active && <CornerDownLeft size={15} aria-hidden />}
                 </div>
               </li>

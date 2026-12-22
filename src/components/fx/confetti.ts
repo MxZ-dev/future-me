@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from './motion'
 
-const COLORS = ['#6c4bff', '#ff7a3d', '#c8f560', '#fbf7ee', '#0e0b2b']
+const COLORS = ['#ffce00', '#ff6468', '#62a6ff', '#57d672', '#bd93ff', '#ff9a3d']
 
 /** Celebration burst from a point (defaults to screen centre). No library, cleans itself up. */
 export function confetti(origin?: { x: number; y: number }, count = 90) {
@@ -24,8 +24,7 @@ export function confetti(origin?: { x: number; y: number }, count = 90) {
     for (const p of parts) {
       p.vy += 0.32; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr
       ctx.save(); ctx.globalAlpha = Math.max(0, 1 - life * life); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c
-      ctx.strokeStyle = '#0e0b2b'; ctx.lineWidth = 1
-      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.h / 1.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke() } else { ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h) }
+      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.h / 1.4, 0, Math.PI * 2); ctx.fill() } else { ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h) }
       ctx.restore()
     }
     if (life < 1) requestAnimationFrame(tick); else c.remove()

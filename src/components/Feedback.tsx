@@ -53,14 +53,14 @@ function FeedbackDialog({ onClose }: { onClose: () => void }) {
         <div className="flex items-start justify-between">
           <div>
             <p className="eyebrow">Student feedback</p>
-            <h2 id="fb-title" className="font-display text-3xl font-[900]">Tell us <i className="font-[300]">anything.</i></h2>
+            <h2 id="fb-title" className="text-3xl font-extrabold">Tell us <i className="">anything.</i></h2>
           </div>
-          <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-xl hover:bg-soft" aria-label="Close"><X /></button>
+          <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-md hover:bg-soft" aria-label="Close"><X /></button>
         </div>
         <fieldset className="mt-4 grid grid-cols-2 gap-2">
           <legend className="sr-only">Type of feedback</legend>
           {KINDS.map((k) => (
-            <button key={k.id} onClick={() => setKind(k.id)} aria-pressed={kind === k.id} className={cx('flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left text-sm font-semibold', kind === k.id ? 'border-ink bg-tint' : 'border-ink/15 hover:border-ink/40')}>
+            <button key={k.id} onClick={() => setKind(k.id)} aria-pressed={kind === k.id} className={cx('flex items-center gap-2 rounded-md border-2 px-3 py-2.5 text-left text-sm font-semibold', kind === k.id ? 'border-ink bg-tint' : 'border-ink/15 hover:border-ink/40')}>
               <k.icon size={16} aria-hidden /> {k.label}
             </button>
           ))}
@@ -72,12 +72,12 @@ function FeedbackDialog({ onClose }: { onClose: () => void }) {
         <div className="mt-3 flex items-center gap-1" role="radiogroup" aria-label="How useful is Future Me so far? (optional)">
           <span className="mr-2 text-sm text-muted">Useful so far?</span>
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} role="radio" aria-checked={rating === n} aria-label={`${n} of 5`} onClick={() => setRating(n)} className="rounded-lg p-1">
+            <button key={n} role="radio" aria-checked={rating === n} aria-label={`${n} of 5`} onClick={() => setRating(n)} className="rounded-md p-1">
               <Star size={20} className={cx(rating && n <= rating ? 'fill-accent text-accent' : 'text-muted')} />
             </button>
           ))}
         </div>
-        <p className="mt-3 text-xs text-muted">Please don't include personal details like your phone number or address. We store your message and the page you were on.</p>
+        <p className="mt-3 text-sm text-muted">Please don't include personal details like your phone number or address. We store your message and the page you were on.</p>
         {status === 'error' && <p className="mt-2 text-sm font-semibold text-accent" role="alert">Couldn't send — check your connection and try again.</p>}
         <button className="btn btn-primary mt-4 w-full" disabled={message.trim().length < 3 || status === 'sending'} onClick={send}>
           {status === 'sending' ? <><Loader2 className="animate-spin" size={18} /> Sending…</> : 'Send feedback'}

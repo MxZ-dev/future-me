@@ -1,17 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, CornerDownRight, Info, MapPin, Shuffle, X } from 'lucide-react'
-import { Page, cx } from '../components/ui'
-import { Starfield, Wave } from '../components/fx'
+import { ArrowRight, X } from 'lucide-react'
+import { Page } from '../components/ui'
+import PageHead from '../components/wayfinding/PageHead'
+import { careerBySlug } from '../data/careers'
+import { lineVars } from '../lib/lines'
 import { actions } from '../lib/store'
 
 type Step = { at: string; text: string; turn?: boolean }
-type Story = { id: string; name: string; now: string; slug: string; country: string; tilt: number; color: string; steps: Step[]; lesson: string; related: string[] }
+type Story = { id: string; name: string; now: string; slug: string; country: string; steps: Step[]; lesson: string; related: string[] }
 
 /** Illustrative journeys built from common real paths. Not real people. */
 const STORIES: Story[] = [
-  { id: 'meera', name: 'Meera', now: 'UX designer', slug: 'ux-designer', country: 'India', tilt: -2, color: '#ebe5ff', lesson: 'A “wrong” first choice taught the skill that mattered most later: understanding people.',
+  { id: 'meera', name: 'Meera', now: 'UX designer', slug: 'ux-designer', country: 'India', lesson: 'A “wrong” first choice taught the skill that mattered most later: understanding people.',
     related: ['ux-researcher', 'graphic-designer'],
     steps: [
       { at: 'Grade 9', text: 'Loved drawing and redesigning her school club’s posters. Also good at biology.' },
@@ -20,7 +22,7 @@ const STORIES: Story[] = [
       { at: 'Age 18–22', text: 'Studied design. Her biology helped on a project redesigning a hospital appointment app.' },
       { at: 'Now', text: 'Designs health apps — the overlap of the two things she liked.' },
     ] },
-  { id: 'tom', name: 'Tom', now: 'Electrician, now running a small business', slug: 'electrician', country: 'UK', tilt: 1.5, color: '#ffdcc8', lesson: 'University isn’t the only serious route. An apprenticeship paid him while he learned.',
+  { id: 'tom', name: 'Tom', now: 'Electrician, now running a small business', slug: 'electrician', country: 'UK', lesson: 'University isn’t the only serious route. An apprenticeship paid him while he learned.',
     related: ['solar-technician', 'entrepreneur'],
     steps: [
       { at: 'Year 10', text: 'Bored in most lessons, but the one who fixed everyone’s bikes and plugs.' },
@@ -29,7 +31,7 @@ const STORIES: Story[] = [
       { at: 'Age 25', text: 'Took a short business course at night and hired his first apprentice.', turn: true },
       { at: 'Now', text: 'Runs a team fitting solar and EV chargers.' },
     ] },
-  { id: 'aisha', name: 'Aisha', now: 'Data analyst for a football club', slug: 'sports-data-analyst', country: 'UAE', tilt: -1, color: '#e9fbc0', lesson: 'Two “unrelated” interests — sport and maths — turned out to be one career.',
+  { id: 'aisha', name: 'Aisha', now: 'Data analyst for a football club', slug: 'sports-data-analyst', country: 'UAE', lesson: 'Two “unrelated” interests — sport and maths — turned out to be one career.',
     related: ['data-analyst', 'sports-manager'],
     steps: [
       { at: 'Grade 8', text: 'Played football every day and kept spreadsheets of her team’s results for fun.' },
@@ -38,7 +40,7 @@ const STORIES: Story[] = [
       { at: 'Age 22', text: 'Shared her match analyses online; a club analyst noticed.' },
       { at: 'Now', text: 'Turns player-tracking data into training advice.' },
     ] },
-  { id: 'rohan', name: 'Rohan', now: 'Lawyer who switched to policy', slug: 'policy-analyst', country: 'India', tilt: 2, color: '#ebe5ff', lesson: 'Changing direction at 28 wasn’t starting over. Every legal skill came with him.',
+  { id: 'rohan', name: 'Rohan', now: 'Lawyer who switched to policy', slug: 'policy-analyst', country: 'India', lesson: 'Changing direction at 28 wasn’t starting over. Every legal skill came with him.',
     related: ['lawyer', 'human-rights-advocate'],
     steps: [
       { at: 'Grade 10', text: 'Won debates; teachers said “you should be a lawyer”.' },
@@ -47,7 +49,7 @@ const STORIES: Story[] = [
       { at: 'Age 28', text: 'Moved to a think tank writing education policy.', turn: true },
       { at: 'Now', text: 'Helps write the rules instead of arguing about them.' },
     ] },
-  { id: 'jess', name: 'Jess', now: 'Paramedic', slug: 'paramedic', country: 'US', tilt: -1.5, color: '#ffdcc8', lesson: 'Trying a job first (as a volunteer) answered questions no quiz could.',
+  { id: 'jess', name: 'Jess', now: 'Paramedic', slug: 'paramedic', country: 'US', lesson: 'Trying a job first (as a volunteer) answered questions no quiz could.',
     related: ['nurse', 'doctor'],
     steps: [
       { at: 'Grade 9', text: 'Wanted to be a doctor, mostly from watching TV.' },
@@ -56,7 +58,7 @@ const STORIES: Story[] = [
       { at: 'Age 19–21', text: 'Trained as an EMT, then a paramedic programme at community college.' },
       { at: 'Now', text: 'Works on an ambulance; thinking about nursing school later.' },
     ] },
-  { id: 'kabir', name: 'Kabir', now: 'Game developer', slug: 'game-developer', country: 'UK', tilt: 1, color: '#e9fbc0', lesson: 'Small projects you finish beat big plans you don’t. His portfolio got him in.',
+  { id: 'kabir', name: 'Kabir', now: 'Game developer', slug: 'game-developer', country: 'UK', lesson: 'Small projects you finish beat big plans you don’t. His portfolio got him in.',
     related: ['software-engineer', 'animator'],
     steps: [
       { at: 'Year 8', text: 'Made tiny games in Scratch, then free game engines.' },
@@ -65,7 +67,7 @@ const STORIES: Story[] = [
       { at: 'Age 22', text: 'Joined an indie studio after they played his game-jam project.' },
       { at: 'Now', text: 'Builds gameplay systems — and still does game jams.' },
     ] },
-  { id: 'leila', name: 'Leila', now: 'Marine biologist', slug: 'marine-biologist', country: 'UAE', tilt: -2.5, color: '#ebe5ff', lesson: 'Curiosity first, title later. She didn’t hear the words “marine biologist” until age 15.',
+  { id: 'leila', name: 'Leila', now: 'Marine biologist', slug: 'marine-biologist', country: 'UAE', lesson: 'Curiosity first, title later. She didn’t hear the words “marine biologist” until age 15.',
     related: ['oceanographer', 'conservation-scientist'],
     steps: [
       { at: 'Grade 7', text: 'Spent every beach trip looking under rocks.' },
@@ -74,7 +76,7 @@ const STORIES: Story[] = [
       { at: 'Age 23', text: 'Master’s degree in marine science; learned diving and data analysis.' },
       { at: 'Now', text: 'Monitors reef health — half in the water, half at a laptop.' },
     ] },
-  { id: 'sam', name: 'Sam', now: 'Teacher, then instructional designer', slug: 'instructional-designer', country: 'US', tilt: 2, color: '#ffdcc8', lesson: 'A skill you love can move between jobs. Explaining things clearly was his thread.',
+  { id: 'sam', name: 'Sam', now: 'Teacher, then instructional designer', slug: 'instructional-designer', country: 'US', lesson: 'A skill you love can move between jobs. Explaining things clearly was his thread.',
     related: ['teacher', 'ux-designer'],
     steps: [
       { at: 'Grade 10', text: 'The friend everyone asked for help before tests.' },
@@ -85,53 +87,52 @@ const STORIES: Story[] = [
     ] },
 ]
 
+const catOf = (s: Story) => careerBySlug(s.slug)?.category ?? 'media'
+
+/** The person's path as a route: it changes track at every turn. */
+function Route({ s, big }: { s: Story; big?: boolean }) {
+  const n = s.steps.length, W = 300, gap = (W - 28) / (n - 1), rise = 26, turns = s.steps.filter((x) => x.turn).length
+  let level = turns
+  const pts = s.steps.map((st, i) => { if (st.turn) level--; return { x: 14 + i * gap, y: 14 + level * rise, turn: !!st.turn } })
+  const d = pts.map((p, i) => { const q = pts[i - 1]; return !q ? `M${p.x},${p.y}` : p.y === q.y ? `H${p.x}` : `H${p.x - rise - 6} L${p.x - 6},${p.y} H${p.x}` }).join(' ')
+  return (
+    <svg viewBox={`0 0 ${W} ${28 + turns * rise}`} className="w-full overflow-visible" aria-hidden>
+      <motion.path d={d} fill="none" stroke="currentColor" strokeWidth={big ? 7 : 8} strokeLinejoin="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }} />
+      {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={i === n - 1 ? 11 : 7.5} fill={i === n - 1 ? 'var(--color-sign)' : 'var(--lc)'} stroke="currentColor" strokeWidth={4} />)}
+    </svg>
+  )
+}
+
 export default function Stories() {
   const [open, setOpen] = useState<Story | null>(null)
   const show = (s: Story) => { setOpen(s); actions.log('story', s.id) }
 
   return (
-    <Page title="Career journeys" description="Illustrative career journeys based on common real paths — showing how careers twist, turn and combine.">
-      <section className="dark-band sky-gradient relative z-10 -mt-[76px] pt-[76px]">
-        <div className="absolute inset-0 overflow-hidden" aria-hidden><Starfield /></div>
-        <svg aria-hidden viewBox="0 0 600 200" className="pointer-events-none absolute right-0 top-28 hidden w-[46%] opacity-70 md:block" fill="none"><path d="M10 170 C 120 170, 90 40, 210 60 S 300 180, 380 120 S 470 20, 590 40" stroke="url(#sg)" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 12" className="animate-[dash_14s_linear_infinite]" /><defs><linearGradient id="sg"><stop stopColor="#9a83ff" /><stop offset="1" stopColor="#ff7a3d" /></linearGradient></defs><circle cx="590" cy="40" r="8" fill="#c8f560" /></svg>
-        <div className="relative mx-auto max-w-7xl px-5 pb-g4 pt-g5 sm:px-6">
-        <p className="eyebrow">Real paths</p>
-        <h1 className="mt-g2 leading-[.95]">
-          <span className="block text-2xl font-medium text-ink/80 sm:text-3xl">Nobody’s path is</span>
-          <span className="display block text-5xl sm:text-8xl">a straight <span className="font-display font-[400] normal-case italic tracking-[-.02em] gradient-text">line.</span></span>
-        </h1>
-        <p role="note" className="mt-g4 flex max-w-2xl items-start gap-2 rounded-2xl border-2 border-dashed border-ink/40 bg-white/80 p-4 text-sm">
-          <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          <span><strong>Illustrative journeys based on common real paths.</strong> These people are made up — but each route, exam and turn is a real way people get into these careers.</span>
-        </p>
-        </div>
-        <Wave fill="var(--color-cream)" className="relative" />
-      </section>
+    <Page title="Career journeys" description="Illustrative career journeys based on common real paths, showing how careers twist, turn and combine.">
+      <PageHead title="Nobody’s path is a straight *line.*" aside={<Wander />}>
+        <p role="note" className="mt-g3 max-w-xl text-lg text-muted"><strong className="text-ink">Illustrative journeys based on common real paths.</strong> These people are made up, but each route, exam and turn is a real way people get into these careers.</p>
+      </PageHead>
 
-      <section className="tex-cardboard ripped-top ripped-bottom py-14" aria-label="Journeys">
-        <ul className="mx-auto grid max-w-7xl gap-8 px-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-          {STORIES.map((s, i) => (
-            <motion.li key={s.id} initial={{ opacity: 0, y: 30, rotate: 0 }} whileInView={{ opacity: 1, y: 0, rotate: s.tilt }} viewport={{ once: true }} transition={{ delay: (i % 4) * 0.06, type: 'spring', stiffness: 120, damping: 16 }}>
-              <button onClick={() => show(s)} className="group relative block w-full text-left" aria-haspopup="dialog">
-                <span className="tape -top-3 left-1/2 z-10 -translate-x-1/2 rotate-[-3deg]" aria-hidden />
-                <div className="rounded-sm bg-[#fffdf7] p-3 pb-5 shadow-[0_10px_24px_-8px_rgb(0_0_0/.35)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-0">
-                  <div className="relative grid aspect-[4/3] place-items-center overflow-hidden" style={{ background: s.color }}>
-                    <span className="font-display text-7xl font-[900] italic text-ink/80">{s.name[0]}</span>
-                    <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-ink"><MapPin size={11} aria-hidden />{s.country}</span>
-                  </div>
-                  <p className="mt-3 font-display text-2xl font-[800] italic text-ink">{s.name}</p>
-                  <p className="text-sm text-[#55553f]">{s.now}</p>
-                  <p className="mt-3 flex items-center gap-1 text-xs font-semibold text-ink"><Shuffle size={13} aria-hidden /> {(() => { const n = s.steps.filter((x) => x.turn).length; return `${n} ${n === 1 ? 'turn' : 'turns'}` })()} · read the path <ArrowRight size={13} className="arrow-nudge" aria-hidden /></p>
-                </div>
-              </button>
-            </motion.li>
-          ))}
+      <section className="mx-auto max-w-[1440px] px-5 py-g5 sm:px-10" aria-label="Journeys">
+        <ul className="grid gap-3 md:grid-cols-2">
+          {STORIES.map((s) => {
+            const n = s.steps.filter((x) => x.turn).length
+            return (
+              <li key={s.id}>
+                <button onClick={() => show(s)} style={lineVars(catOf(s))} className="ln flood group flex h-full min-h-[290px] w-full flex-col rounded-lg p-g3 text-left sm:p-g4" aria-haspopup="dialog">
+                  <span className="text-3xl font-extrabold leading-[1.05] tracking-[-.03em] sm:text-4xl">{s.name}<span className="block text-xl font-semibold leading-snug tracking-normal">{s.now}</span></span>
+                  <span className="mt-auto block pt-g3"><Route s={s} /></span>
+                  <span className="mt-g2 flex items-center gap-2 font-semibold">{s.country}, {n} {n === 1 ? 'turn' : 'turns'} <ArrowRight size={20} className="arrow-nudge ml-auto" aria-hidden /></span>
+                </button>
+              </li>
+            )
+          })}
         </ul>
       </section>
 
-      <section className="mx-auto mt-16 max-w-3xl px-5 text-center sm:px-6">
-        <p className="font-display text-3xl font-[300] leading-snug sm:text-4xl">Every one of them changed their mind at least once. <span className="font-[800] italic">That’s normal.</span></p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+      <section className="mx-auto max-w-[1440px] px-5 sm:px-10">
+        <p className="display max-w-4xl text-4xl sm:text-6xl">Every one of them changed their mind at least once. That’s normal.</p>
+        <div className="mt-g4 flex flex-wrap gap-2">
           <Link to="/discover" className="btn btn-primary">Find what fits you <ArrowRight size={18} aria-hidden /></Link>
           <Link to="/try" className="btn">Try a career</Link>
         </div>
@@ -144,30 +145,54 @@ export default function Stories() {
   )
 }
 
-function StoryDialog({ s, onClose }: { s: Story; onClose: () => void }) {
+/** Headline picture: a line that keeps changing its mind, with a train on it. */
+function Wander() {
+  const d = 'M0,300 H90 L170,220 H250 L330,300 H380 L500,180 V120 L440,60 H300 L240,120 V150 L310,220 H420 L560,80 H640'
   return (
-    <motion.div className="fixed inset-0 z-[70] grid place-items-center bg-ink/50 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
-      onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}>
-      <motion.div role="dialog" aria-modal="true" aria-labelledby={`st-${s.id}`} onClick={(e) => e.stopPropagation()}
-        initial={{ y: 40, rotate: -1, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-        className="tex-grain relative max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-[24px] border-2 border-ink bg-surface p-6 sm:p-8" data-lenis-prevent>
-        <button autoFocus onClick={onClose} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-xl hover:bg-soft" aria-label="Close"><X /></button>
-        <p className="eyebrow">Illustrative journey · {s.country}</p>
-        <h2 id={`st-${s.id}`} className="mt-2 font-display text-4xl font-[800] italic">{s.name}</h2>
-        <p className="text-muted">{s.now}</p>
-        <ol className="relative mt-6 space-y-5 border-l-2 border-dashed border-ink/40 pl-6">
-          {s.steps.map((st, i) => (
-            <motion.li key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.07 }} className="relative">
-              <span className={cx('absolute -left-[33px] top-1 h-4 w-4 rounded-full border-2 border-ink', st.turn ? 'bg-accent' : 'bg-surface')} aria-hidden />
-              <p className="text-xs font-bold uppercase tracking-widest text-muted">{st.at}{st.turn && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] text-on-accent">turn</span>}</p>
-              <p className="mt-1">{st.text}</p>
-            </motion.li>
-          ))}
-        </ol>
-        <p className="stripe mt-6 font-display text-lg italic">{s.lesson}</p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Link to={`/careers/${s.slug}`} className="btn btn-primary btn-sm">Explore this career <ArrowRight size={16} aria-hidden /></Link>
-          {s.related.map((r) => <Link key={r} to={`/careers/${r}`} className="chip"><CornerDownRight size={13} aria-hidden /> {r.replace(/-/g, ' ')}</Link>)}
+    <div className="relative hidden lg:block" aria-hidden>
+      <svg viewBox="0 0 640 340" className="w-full overflow-visible">
+        <motion.path d={d} fill="none" stroke="var(--color-sign)" strokeWidth={14} strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.4, ease: [0.4, 0, 0.1, 1] }} />
+        {[[0, 300], [210, 220], [500, 150], [370, 60], [240, 135], [365, 220], [640, 80]].map(([x, y], i) => <motion.circle key={i} cx={x} cy={y} r={13} fill="#101216" stroke="#fff" strokeWidth={7} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.4 + i * 0.28, type: 'spring', stiffness: 400, damping: 18 }} />)}
+        <rect x={-20} y={-6} width={40} height={12} rx={6} fill="#fff" className="train" style={{ offsetPath: `path("${d}")`, animationDuration: '9s', animationDelay: '2.4s' }} />
+      </svg>
+    </div>
+  )
+}
+
+function StoryDialog({ s, onClose }: { s: Story; onClose: () => void }) {
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null
+    const on = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    addEventListener('keydown', on)
+    return () => { removeEventListener('keydown', on); back?.focus() }
+  }, [onClose])
+  return (
+    <motion.div className="fixed inset-0 z-[70] grid place-items-center bg-night/70 p-3 sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+      <motion.div role="dialog" aria-modal="true" aria-labelledby={`st-${s.id}`} onClick={(e) => e.stopPropagation()} style={lineVars(catOf(s))}
+        initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className="ln relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-lg bg-surface" data-lenis-prevent>
+        <div className="flood p-g3 pr-16 sm:p-g4 sm:pr-16">
+          <button autoFocus onClick={onClose} className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-md hover:bg-soft" aria-label="Close"><X /></button>
+          <h2 id={`st-${s.id}`} className="text-4xl font-extrabold leading-none tracking-[-.03em]">{s.name}</h2>
+          <p className="mt-1 text-lg font-semibold">{s.now}, {s.country}</p>
+          <div className="mt-g3 max-w-md"><Route s={s} big /></div>
+        </div>
+        <div className="p-g3 sm:p-g4">
+          <ol className="relative">
+            <span aria-hidden className="absolute bottom-4 left-[7px] top-2 w-2 bg-lc" />
+            {s.steps.map((st, i) => (
+              <motion.li key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.07 }} className="relative pb-g2 pl-11">
+                <span className="absolute left-0 top-1 h-[22px] w-[22px] rounded-full border-[5px] border-lc" style={{ background: st.turn ? 'var(--color-sign)' : 'var(--bg)' }} aria-hidden />
+                <p className="font-extrabold">{st.at}{st.turn && <span className="ml-2 rounded bg-sign px-1.5 pb-px pt-1 text-sm text-night">Changed track</span>}</p>
+                <p>{st.text}</p>
+              </motion.li>
+            ))}
+          </ol>
+          <p className="mt-g1 text-2xl font-extrabold leading-snug tracking-[-.02em]">{s.lesson}</p>
+          <div className="mt-g3 flex flex-wrap items-center gap-2">
+            <Link to={`/careers/${s.slug}`} className="btn btn-primary">Explore this career <ArrowRight size={16} aria-hidden /></Link>
+            {s.related.map((r) => <Link key={r} to={`/careers/${r}`} className="btn">{careerBySlug(r)?.name ?? r}</Link>)}
+          </div>
         </div>
       </motion.div>
     </motion.div>

@@ -67,7 +67,7 @@ export default function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
         <p className="eyebrow">Last updated {UPDATED}</p>
         <h1 className="mt-3 leading-[.92]">
           <span className="block text-2xl font-medium text-muted">{privacy ? 'Your information,' : 'The rules,'}</span>
-          <span className="display block text-5xl gradient-text sm:text-7xl">{privacy ? 'plainly.' : 'simply.'}</span>
+          <span className="display block text-5xl hl sm:text-7xl">{privacy ? 'plainly.' : 'simply.'}</span>
         </h1>
         <nav className="mt-6 flex gap-2" aria-label="Legal pages">
           <Link to="/privacy" className={privacy ? 'chip chip-on' : 'chip'} aria-current={privacy ? 'page' : undefined}>Privacy</Link>
@@ -76,7 +76,7 @@ export default function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
         <div className="mt-10 space-y-10">
           {sections.map((s) => (
             <section key={s.h} className="card p-g4">
-              <h2 className="font-wide text-xl font-[800] tracking-[-.02em]">{s.h}</h2>
+              <h2 className="text-xl font-extrabold ">{s.h}</h2>
               {s.p.map((x, i) => <p key={i} className="mt-3 leading-relaxed text-muted">{x}</p>)}
             </section>
           ))}

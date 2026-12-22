@@ -26,9 +26,8 @@ export function Ring({ value, size = 56, stroke = 6, label }: { value: number; s
   const r = (size - stroke) / 2, c = 2 * Math.PI * r
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label ?? `${Math.round(value)}% complete`} className="-rotate-90">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--soft)" strokeWidth={stroke} />
-      <defs><linearGradient id={`ring-${size}`}><stop offset="0" stopColor="#6c4bff" /><stop offset="1" stopColor="#ff7a3d" /></linearGradient></defs>
-      <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#ring-${size})`} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c}
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
+      <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ink)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c}
         initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - value / 100) }} transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }} />
     </svg>
   )
@@ -54,18 +53,17 @@ export function StepCheck({ done, onToggle, label }: { done: boolean; onToggle: 
   return (
     <button type="button" role="checkbox" aria-checked={done} aria-label={label}
       onClick={() => { onToggle(); if (!done && ref.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) animate(ref.current, { scale: [0.4, 1.2, 1], duration: 500, ease: 'outBack' }) }}
-      className={cx('grid h-8 w-8 shrink-0 place-items-center rounded-xl border-2 border-ink transition-all active:scale-90', done ? 'bg-lime text-night' : 'bg-surface hover:bg-soft')}>
+      className={cx('grid h-8 w-8 shrink-0 place-items-center rounded-md border border-edge transition-all active:scale-90', done ? 'bg-go text-night' : 'bg-surface hover:bg-soft')}>
       <span ref={ref} className="grid place-items-center">{done && <Check size={16} strokeWidth={3} aria-hidden />}</span>
     </button>
   )
 }
 
-export function SectionTitle({ kicker, children, action }: { kicker?: string; children: React.ReactNode; action?: React.ReactNode }) {
+export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        {kicker && <p className="eyebrow text-[11px]">{kicker}</p>}
-        <h2 className="mt-1 font-wide text-xl font-[800] tracking-[-.02em]">{children}</h2>
+        <h2 className="text-2xl font-extrabold tracking-[-.02em]">{children}</h2>
       </div>
       {action}
     </div>
@@ -93,7 +91,7 @@ export function AmbientPicker() {
         </button>
       ))}
       {on && <button type="button" onClick={() => { stopAmbient(); setOn(false) }} className="chip" aria-label="Stop ambient sound"><Pause size={14} aria-hidden /> Stop</button>}
-      {!on && !sound && <span className="inline-flex items-center gap-1 text-xs text-muted"><Play size={12} aria-hidden /> Off by default — tap a mood to play</span>}
+      {!on && !sound && <span className="inline-flex items-center gap-1 text-sm text-muted"><Play size={12} aria-hidden /> Off by default — tap a mood to play</span>}
     </div>
   )
 }

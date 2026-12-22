@@ -14,11 +14,11 @@ export default function CountryPicker({ compact }: { compact?: boolean }) {
   const currency = useStore((s) => s.settings.currency)
   if (compact) {
     return (
-      <label className="flex items-center gap-1 rounded-xl px-2 hover:bg-soft">
+      <label className="flex items-center gap-1 rounded-md px-2 hover:bg-soft">
         <Globe2 size={16} aria-hidden />
         <span className="sr-only">Your country</span>
         <select value={country} onChange={(e) => { const c = e.target.value as CountryCode; actions.setSettings({ country: c, currency: CURRENCY_OF[c] }) }}
-          className="h-10 bg-transparent font-grotesk text-sm font-semibold outline-none">
+          className="h-10 bg-transparent text-sm font-semibold outline-none">
           {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.short}</option>)}
         </select>
       </label>

@@ -33,7 +33,7 @@ function Feedback({ children, tone = 'info' }: { children: ReactNode; tone?: 'in
     <motion.div
       initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }}
       transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-      className="mt-4 flex gap-3 rounded-2xl border-2 border-ink bg-tint p-4 text-[15px]" role="status"
+      className="mt-4 flex gap-3 rounded-md border border-edge bg-tint p-4 text-[15px]" role="status"
     >
       <Icon size={20} className={cx('mt-0.5 shrink-0', tone === 'good' ? 'text-primary' : 'text-accent')} aria-hidden />
       <div className="space-y-1.5">{children}</div>
@@ -54,8 +54,8 @@ function Next({ onClick, disabled, label = 'Continue' }: { onClick: () => void; 
 function Head({ title, prompt }: { title: string; prompt: string }) {
   return (
     <header className="mb-5">
-      <h2 className="font-pixel text-sm uppercase tracking-wider text-accent">{title}</h2>
-      <p className="mt-2 font-grotesk text-xl font-semibold leading-snug sm:text-2xl">{prompt}</p>
+      <h2 className="font-mono text-sm text-accent">{title}</h2>
+      <p className="mt-2 text-xl font-semibold leading-snug sm:text-2xl">{prompt}</p>
     </header>
   )
 }
@@ -94,12 +94,12 @@ function Inspect({ step, onDone }: { step: Extract<Step, { type: 'inspect' }>; o
               initial={{ opacity: 0, y: 14, rotate: i % 2 ? 0.6 : -0.6 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: i * 0.05 }}
               whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }}
               onClick={() => { setOpen(it.id); setSeen((s) => new Set(s).add(it.id)) }}
-              className={cx('relative flex items-start gap-3 rounded-2xl border-2 border-ink bg-surface p-4 text-left shadow-[3px_3px_0_0_var(--ink)]', isMarked && 'bg-tint', open === it.id && 'ring-4 ring-accent/30')}
+              className={cx('relative flex items-start gap-3 rounded-md border border-edge bg-surface p-4 text-left ', isMarked && 'bg-tint', open === it.id && 'ring-4 ring-accent/30')}
               aria-pressed={open === it.id}
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-soft"><Icon size={18} aria-hidden /></span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-soft"><Icon size={18} aria-hidden /></span>
               <span>
-                <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">{KIND_LABEL[it.kind]}</span>
+                <span className="block font-mono text-sm text-muted">{KIND_LABEL[it.kind]}</span>
                 <span className="block font-semibold leading-snug">{it.title}</span>
               </span>
               {seen.has(it.id) && !isMarked && <span className="absolute right-3 top-3 text-muted" aria-label="opened"><Search size={14} /></span>}
@@ -113,10 +113,10 @@ function Inspect({ step, onDone }: { step: Extract<Step, { type: 'inspect' }>; o
         {current && !confirmed && (
           <motion.article
             key={current.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-            className="mt-4 rounded-2xl border-2 border-ink bg-surface p-5 tex-grain" aria-live="polite"
+            className="mt-4 rounded-md border border-edge bg-surface p-5 " aria-live="polite"
           >
-            <p className="font-mono text-xs uppercase tracking-wider text-muted">{KIND_LABEL[current.kind]}</p>
-            <h3 className="mt-1 font-grotesk text-lg font-bold">{current.title}</h3>
+            <p className="font-mono text-sm text-muted">{KIND_LABEL[current.kind]}</p>
+            <h3 className="mt-1 text-lg font-bold">{current.title}</h3>
             <p className="mt-2 whitespace-pre-line leading-relaxed">{current.body}</p>
             <button className={cx('btn btn-sm mt-4', marked.includes(current.id) ? 'btn-accent' : '')} onClick={() => toggle(current.id)}>
               <Star size={16} className={marked.includes(current.id) ? 'fill-current' : ''} aria-hidden />
@@ -147,7 +147,7 @@ function Chart({ chart }: { chart: NonNullable<Extract<Step, { type: 'choose' }>
   const max = Math.max(...chart.series.flatMap((s) => s.values))
   const colors = ['var(--primary)', 'var(--accent)', 'var(--muted)']
   return (
-    <figure className="mb-5 rounded-2xl border-2 border-ink bg-surface p-4">
+    <figure className="mb-5 rounded-md border border-edge bg-surface p-4">
       <div className="flex h-44 items-end gap-4" role="img" aria-label={chart.caption}>
         {chart.labels.map((lab, li) => (
           <div key={lab} className="flex h-full flex-1 flex-col justify-end">
@@ -158,11 +158,11 @@ function Chart({ chart }: { chart: NonNullable<Extract<Step, { type: 'choose' }>
                   title={`${s.label}: ${s.values[li]}${chart.unit ?? ''}`} />
               ))}
             </div>
-            <span className="mt-2 text-center text-xs font-semibold">{lab}</span>
+            <span className="mt-2 text-center text-sm font-semibold">{lab}</span>
           </div>
         ))}
       </div>
-      <figcaption className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
+      <figcaption className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
         {chart.caption}
         {chart.series.map((s, si) => <span key={s.label} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: colors[si % 3] }} />{s.label}</span>)}
       </figcaption>
@@ -178,20 +178,20 @@ function Choose({ step, onDone }: { step: Extract<Step, { type: 'choose' }>; onD
   return (
     <div>
       <Head title={step.title} prompt={step.prompt} />
-      {step.quote && <blockquote className="mb-5 border-l-4 border-accent pl-4 font-display text-lg italic">“{step.quote.text}” <span className="block not-italic font-sans text-sm text-muted">— {step.quote.by}</span></blockquote>}
+      {step.quote && <blockquote className="mb-5 border-l-4 border-accent pl-4 text-lg ">“{step.quote.text}” <span className="block font-sans text-sm text-muted">— {step.quote.by}</span></blockquote>}
       {step.diagram && (
         <div className="mb-5 flex flex-col items-center gap-1" aria-label="System diagram">
           {step.diagram.map((d, i) => (
             <div key={d} className="flex flex-col items-center">
-              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.12 }} className="rounded-xl border-2 border-ink bg-surface px-6 py-2 font-mono text-sm font-semibold">{d}</motion.div>
+              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.12 }} className="rounded-md border border-edge bg-surface px-6 py-2 font-mono text-sm font-semibold">{d}</motion.div>
               {i < step.diagram!.length - 1 && <ArrowDown size={18} className="my-1 text-muted" aria-hidden />}
             </div>
           ))}
         </div>
       )}
       {step.code && (
-        <pre className="mb-5 overflow-x-auto rounded-2xl border-2 border-ink bg-[#07051a] p-4 font-mono text-[13px] leading-relaxed text-[#e8e4ff]">
-          <div className="mb-2 flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-[#ff7a3d]" /><span className="h-2.5 w-2.5 rounded-full bg-[#c8f560]" /><span className="h-2.5 w-2.5 rounded-full bg-[#9a83ff]" /></div>
+        <pre className="mb-5 overflow-x-auto rounded-md border border-edge bg-[#0b0c0f] p-4 font-mono text-[13px] leading-relaxed text-[#e6e8eb]">
+          <div className="mb-2 flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-[#ffce00]" /><span className="h-2.5 w-2.5 rounded-full bg-[#ffce00]" /><span className="h-2.5 w-2.5 rounded-full bg-[#b3bac5]" /></div>
           {step.code.map((l, i) => <div key={i}><span className="mr-3 select-none text-[#8a84b8]">{String(i + 1).padStart(2, ' ')}</span>{l}</div>)}
         </pre>
       )}
@@ -203,7 +203,7 @@ function Choose({ step, onDone }: { step: Extract<Step, { type: 'choose' }>; onD
             initial={{ opacity: 0, x: -10 }} animate={{ opacity: sel != null && sel !== i ? 0.45 : 1, x: 0 }} transition={{ delay: i * 0.05 }}
             whileHover={sel == null ? { x: 4 } : undefined}
             onClick={() => { play('select'); setSel(i) }}
-            className={cx('rounded-2xl border-2 border-ink bg-surface p-4 text-left font-semibold', sel === i && 'bg-primary text-on-primary shadow-[4px_4px_0_0_var(--ink)]')}
+            className={cx('rounded-md border border-edge bg-surface p-4 text-left font-semibold', sel === i && 'bg-primary text-on-primary ')}
           >
             {o.label}
             {o.detail && <span className={cx('mt-1 block text-sm font-normal', sel === i ? 'opacity-90' : 'text-muted')}>{o.detail}</span>}
@@ -258,11 +258,11 @@ function Rank({ step, onDone }: { step: Extract<Step, { type: 'rank' }>; onDone:
           const pos = order.current.indexOf(i)
           return (
             <animated.div key={it.id} style={{ y, scale, zIndex, position: 'absolute', left: 0, right: 0, height: ROW - 10 }}
-              className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-surface px-3 shadow-[3px_3px_0_0_var(--ink)]">
-              <button {...bind(i)} disabled={done} className="grid h-11 w-9 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-muted active:cursor-grabbing" aria-label={`Drag ${it.label}`}>
+              className="flex items-center gap-2 rounded-md border border-edge bg-surface px-3 ">
+              <button {...bind(i)} disabled={done} className="grid h-11 w-9 shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted active:cursor-grabbing" aria-label={`Drag ${it.label}`}>
                 <GripVertical size={18} aria-hidden />
               </button>
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink font-mono text-xs font-bold text-bg tabular">{pos + 1}</span>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink font-mono text-sm font-bold text-bg tabular">{pos + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-1 font-semibold">{it.label}</span>
                 {it.detail && <span className="line-clamp-1 text-sm text-muted">{it.detail}</span>}
@@ -308,7 +308,7 @@ function Sort({ step, onDone }: { step: Extract<Step, { type: 'sort' }>; onDone:
           {left.map((i) => (
             <motion.button layout key={i.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
               onClick={() => setActive(i.id)} aria-pressed={active === i.id}
-              className={cx('rounded-xl border-2 border-ink px-3 py-2 text-left text-sm font-semibold', active === i.id ? 'bg-ink text-bg' : 'bg-surface')}>
+              className={cx('rounded-md border border-edge px-3 py-2 text-left text-sm font-semibold', active === i.id ? 'bg-ink text-bg' : 'bg-surface')}>
               {i.label}
             </motion.button>
           ))}
@@ -319,16 +319,16 @@ function Sort({ step, onDone }: { step: Extract<Step, { type: 'sort' }>; onDone:
       <div className={cx('grid gap-3', step.buckets.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
         {step.buckets.map((b, bi) => (
           <motion.div key={b} whileHover={active ? { y: -2 } : undefined}
-            className={cx('min-h-32 rounded-2xl border-2 border-dashed border-ink bg-soft p-3', active && 'cursor-pointer border-solid')}
+            className={cx('min-h-32 rounded-md border border-dashed border-edge bg-soft p-3', active && 'cursor-pointer border-solid')}
             onClick={() => !checked && put(bi)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!checked) put(bi) } }}
             aria-label={`Put in ${b}`}>
-            <p className="mb-2 font-grotesk text-sm font-bold uppercase tracking-wide">{b}</p>
+            <p className="mb-2 text-sm font-bold ">{b}</p>
             <div className="flex flex-col gap-1.5">
               {step.items.filter((i) => place[i.id] === bi).map((i) => (
                 <motion.button layout key={i.id} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} disabled={checked}
                   onClick={(e) => { e.stopPropagation(); setActive(i.id) }}
                   aria-pressed={active === i.id}
-                  className={cx('rounded-lg border border-ink/30 bg-surface px-2 py-1.5 text-left text-sm', active === i.id && !checked && 'border-2 border-ink ring-2 ring-accent/50', checked && i.best != null && (i.best === bi ? 'border-primary' : 'border-accent'))}>
+                  className={cx('rounded-md border border-ink/30 bg-surface px-2 py-1.5 text-left text-sm', active === i.id && !checked && 'border border-edge ring-2 ring-accent/50', checked && i.best != null && (i.best === bi ? 'border-primary' : 'border-accent'))}>
                   {i.label}
                 </motion.button>
               ))}
@@ -368,14 +368,14 @@ function Decide({ step, onDone }: { step: Extract<Step, { type: 'decide' }>; onD
   return (
     <div>
       <Head title={step.title} prompt={step.prompt} />
-      <div className="sticky top-2 z-10 mb-5 grid gap-2 rounded-2xl border-2 border-ink bg-surface/95 p-3 backdrop-blur sm:grid-cols-2" aria-live="polite">
+      <div className="sticky top-2 z-10 mb-5 grid gap-2 rounded-md border border-edge bg-surface/95 p-3 sm:grid-cols-2" aria-live="polite">
         {step.meters.map((m) => {
           const v = values[m.id]!
           const pct = clamp((v / m.max) * 100, 0, 100)
           const bad = m.good === 'low' ? v > m.max : v < 0
           return (
             <div key={m.id}>
-              <div className="flex justify-between text-xs font-semibold"><span>{m.label}</span><span className={cx('tabular', bad && 'text-accent')}>{Math.round(v)} / {m.max}</span></div>
+              <div className="flex justify-between text-sm font-semibold"><span>{m.label}</span><span className={cx('tabular', bad && 'text-accent')}>{Math.round(v)} / {m.max}</span></div>
               <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-soft"><motion.div className="h-full rounded-full" animate={{ width: `${Math.max(3, pct)}%`, background: bad ? 'var(--accent)' : 'var(--primary)' }} /></div>
             </div>
           )
@@ -384,14 +384,14 @@ function Decide({ step, onDone }: { step: Extract<Step, { type: 'decide' }>; onD
       <div className="space-y-5">
         {step.decisions.map((d, di) => (
           <fieldset key={d.label} disabled={shown}>
-            <legend className="mb-2 font-grotesk font-bold">{di + 1}. {d.label}</legend>
+            <legend className="mb-2 font-bold">{di + 1}. {d.label}</legend>
             <div className="flex flex-wrap gap-2">
               {d.options.map((o, oi) => (
                 <button key={o.label} type="button" onClick={() => { play('select'); setSel((s) => s.map((x, i) => (i === di ? oi : x))) }}
                   aria-pressed={sel[di] === oi}
-                  className={cx('rounded-xl border-2 border-ink px-3 py-2 text-left text-sm font-semibold transition-transform hover:-translate-y-0.5', sel[di] === oi ? 'bg-ink text-bg' : 'bg-surface')}>
+                  className={cx('rounded-md border border-edge px-3 py-2 text-left text-sm font-semibold transition-transform hover:-translate-y-0.5', sel[di] === oi ? 'bg-ink text-bg' : 'bg-surface')}>
                   {o.label}
-                  {o.detail && <span className="block text-xs font-normal opacity-75">{o.detail}</span>}
+                  {o.detail && <span className="block text-sm font-normal opacity-75">{o.detail}</span>}
                 </button>
               ))}
             </div>
@@ -476,7 +476,7 @@ function Write({ step, onDone }: { step: Extract<Step, { type: 'write' }>; onDon
       <label className="sr-only" htmlFor="mission-write">{step.prompt}</label>
       <textarea id="mission-write" className="field min-h-32" value={text} maxLength={400} disabled={shown}
         onChange={(e) => setText(e.target.value)} placeholder={step.placeholder} />
-      <p className="mt-1 text-right font-mono text-xs text-muted tabular">{text.length}/400</p>
+      <p className="mt-1 text-right font-mono text-sm text-muted tabular">{text.length}/400</p>
       <AnimatePresence>
         {shown && (
           <Feedback tone={missing.length === 0 ? 'good' : 'think'}>
@@ -516,7 +516,7 @@ function Connect({ step, onDone }: { step: Extract<Step, { type: 'connect' }>; o
         <div className="space-y-2">
           {step.pairs.map((p, i) => (
             <button key={p.left} disabled={done.has(i)} onClick={() => setLeft(i)} aria-pressed={left === i}
-              className={cx('w-full rounded-xl border-2 border-ink p-3 text-left text-sm font-semibold', done.has(i) ? 'bg-tint opacity-70' : left === i ? 'bg-ink text-bg' : 'bg-surface')}>
+              className={cx('w-full rounded-md border border-edge p-3 text-left text-sm font-semibold', done.has(i) ? 'bg-tint opacity-70' : left === i ? 'bg-ink text-bg' : 'bg-surface')}>
               {done.has(i) && <Check size={14} className="mr-1 inline" aria-hidden />}{p.left}
             </button>
           ))}
@@ -525,7 +525,7 @@ function Connect({ step, onDone }: { step: Extract<Step, { type: 'connect' }>; o
           {rights.map((r) => (
             <motion.button key={r.text} disabled={done.has(r.i)} onClick={() => tryMatch(r.i)}
               animate={miss === r.i ? { x: [0, -6, 6, -4, 0] } : { x: 0 }}
-              className={cx('w-full rounded-xl border-2 border-ink p-3 text-left text-sm', done.has(r.i) ? 'bg-tint opacity-70' : 'bg-surface')}>
+              className={cx('w-full rounded-md border border-edge p-3 text-left text-sm', done.has(r.i) ? 'bg-tint opacity-70' : 'bg-surface')}>
               {r.text}
             </motion.button>
           ))}
@@ -550,14 +550,14 @@ function Eliminate({ step, onDone }: { step: Extract<Step, { type: 'eliminate' }
       <Head title={step.title} prompt={step.prompt} />
       <div className="grid gap-5 md:grid-cols-[1fr_1.2fr]">
         <div>
-          <p className="mb-2 font-mono text-xs uppercase tracking-wider text-muted">Possible causes</p>
+          <p className="mb-2 font-mono text-sm text-muted">Possible causes</p>
           <ul className="space-y-2">
             {step.suspects.map((s) => {
               const ruled = out.has(s.id)
               return (
                 <li key={s.id}>
                   <button disabled={ruled || answer != null} onClick={() => { play('select'); setAnswer(s.id) }}
-                    className={cx('relative w-full rounded-xl border-2 border-ink p-3 text-left text-sm font-semibold', ruled ? 'bg-soft text-muted' : answer === s.id ? 'bg-primary text-on-primary' : 'bg-surface hover:-translate-y-0.5 transition-transform')}>
+                    className={cx('relative w-full rounded-md border border-edge p-3 text-left text-sm font-semibold', ruled ? 'bg-soft text-muted' : answer === s.id ? 'bg-primary text-on-primary' : 'bg-surface hover:-translate-y-0.5 transition-transform')}>
                     {ruled && <X size={14} className="mr-1 inline text-accent" aria-hidden />}
                     <span className="relative">
                       {s.label}
@@ -569,16 +569,16 @@ function Eliminate({ step, onDone }: { step: Extract<Step, { type: 'eliminate' }
               )
             })}
           </ul>
-          <p className="mt-2 text-xs text-muted">Open clues to rule causes out. Pick the cause when you&apos;re ready.</p>
+          <p className="mt-2 text-sm text-muted">Open clues to rule causes out. Pick the cause when you&apos;re ready.</p>
         </div>
         <div>
-          <p className="mb-2 font-mono text-xs uppercase tracking-wider text-muted">Clues</p>
+          <p className="mb-2 font-mono text-sm text-muted">Clues</p>
           <div className="flex flex-wrap gap-2">
             {step.clues.map((c) => {
               const Icon = KIND_ICON[c.kind]
               return (
                 <button key={c.id} disabled={opened.includes(c.id) || answer != null} onClick={() => { play('select'); setOpened((o) => [...o, c.id]) }}
-                  className={cx('inline-flex items-center gap-2 rounded-xl border-2 border-ink px-3 py-2 text-sm font-semibold', opened.includes(c.id) ? 'bg-tint' : 'bg-surface')}>
+                  className={cx('inline-flex items-center gap-2 rounded-md border border-edge px-3 py-2 text-sm font-semibold', opened.includes(c.id) ? 'bg-tint' : 'bg-surface')}>
                   <Icon size={15} aria-hidden />{c.title}
                 </button>
               )
@@ -587,8 +587,8 @@ function Eliminate({ step, onDone }: { step: Extract<Step, { type: 'eliminate' }
           <AnimatePresence mode="wait">
             {current && (
               <motion.pre key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-ink bg-[#07051a] p-4 font-mono text-[13px] leading-relaxed text-[#e8e4ff]" aria-live="polite">
-                <span className="text-[#c8f560]">$ {current.title.toLowerCase()}</span>{'\n'}{current.body}
+                className="mt-3 whitespace-pre-wrap rounded-md border border-edge bg-[#0b0c0f] p-4 font-mono text-[13px] leading-relaxed text-[#e6e8eb]" aria-live="polite">
+                <span className="text-[#ffce00]">$ {current.title.toLowerCase()}</span>{'\n'}{current.body}
               </motion.pre>
             )}
           </AnimatePresence>

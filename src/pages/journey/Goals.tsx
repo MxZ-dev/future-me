@@ -37,7 +37,7 @@ function Editor({ initial, onDone }: { initial?: { title: string; why: string; c
   }
   return (
     <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="card p-6">
-      <div className="flex items-start justify-between gap-3"><h2 className="font-grotesk text-xl font-bold">New goal</h2><button type="button" onClick={onDone} aria-label="Cancel" className="rounded-lg p-1.5 hover:bg-soft"><X size={18} aria-hidden /></button></div>
+      <div className="flex items-start justify-between gap-3"><h2 className="text-xl font-bold">New goal</h2><button type="button" onClick={onDone} aria-label="Cancel" className="rounded-md p-1.5 hover:bg-soft"><X size={18} aria-hidden /></button></div>
       <label className="mt-4 block"><span className="label">Goal</span><input className="field" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Find out if I’d enjoy design" /></label>
       <label className="mt-4 block"><span className="label">Why it matters to you (optional)</span><input className="field" value={why} maxLength={300} onChange={(e) => setWhy(e.target.value)} placeholder="e.g. I love making posters for school events" /></label>
       <fieldset className="mt-4">
@@ -47,7 +47,7 @@ function Editor({ initial, onDone }: { initial?: { title: string; why: string; c
             <li key={i} className="flex gap-2">
               <span className="grid h-11 w-8 place-items-center font-mono text-sm text-muted">{i + 1}</span>
               <input className="field flex-1" value={s} maxLength={160} aria-label={`Step ${i + 1}`} onChange={(e) => setSteps(steps.map((x, j) => (j === i ? e.target.value : x)))} placeholder="Something you can do in under an hour" />
-              <button type="button" aria-label={`Remove step ${i + 1}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))} className="rounded-lg px-2 hover:bg-soft"><X size={16} aria-hidden /></button>
+              <button type="button" aria-label={`Remove step ${i + 1}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))} className="rounded-md px-2 hover:bg-soft"><X size={16} aria-hidden /></button>
             </li>
           ))}
         </ol>
@@ -69,22 +69,22 @@ function GoalCard({ g }: { g: Goal }) {
       <div className="flex items-start gap-4">
         <span className="relative grid shrink-0 place-items-center"><Ring value={pct} size={64} stroke={7} label={`${done} of ${g.steps.length} steps done`} /><span className="absolute font-mono text-sm font-bold">{Math.round(pct)}%</span></span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-grotesk text-xl font-bold leading-tight">{g.title}</h2>
+          <h2 className="text-xl font-bold leading-tight">{g.title}</h2>
           {g.why && <p className="mt-1 text-sm text-muted">Why: {g.why}</p>}
           {career && <Link to={`/careers/${career.slug}`} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-primary">{career.name} <ArrowRight size={14} aria-hidden /></Link>}
         </div>
         <div className="flex shrink-0 gap-1">
-          <button type="button" title={g.archived ? 'Restore' : 'Archive'} aria-label={g.archived ? 'Restore goal' : 'Archive goal'} onClick={() => actions.upsert('goals', { ...g, archived: !g.archived })} className="rounded-lg p-2 hover:bg-soft">{g.archived ? <ArchiveRestore size={17} aria-hidden /> : <Archive size={17} aria-hidden />}</button>
-          <button type="button" title="Delete" aria-label="Delete goal" onClick={() => { if (confirm(`Delete “${g.title}”?`)) actions.remove('goals', g.id) }} className="rounded-lg p-2 hover:bg-soft"><Trash2 size={17} aria-hidden /></button>
+          <button type="button" title={g.archived ? 'Restore' : 'Archive'} aria-label={g.archived ? 'Restore goal' : 'Archive goal'} onClick={() => actions.upsert('goals', { ...g, archived: !g.archived })} className="rounded-md p-2 hover:bg-soft">{g.archived ? <ArchiveRestore size={17} aria-hidden /> : <Archive size={17} aria-hidden />}</button>
+          <button type="button" title="Delete" aria-label="Delete goal" onClick={() => { if (confirm(`Delete “${g.title}”?`)) actions.remove('goals', g.id) }} className="rounded-md p-2 hover:bg-soft"><Trash2 size={17} aria-hidden /></button>
         </div>
       </div>
       <ul className="mt-5 space-y-2">
         <AnimatePresence initial={false}>
           {g.steps.map((s) => (
-            <motion.li key={s.id} layout className="flex items-center gap-3 rounded-xl p-1.5 hover:bg-soft">
+            <motion.li key={s.id} layout className="flex items-center gap-3 rounded-md p-1.5 hover:bg-soft">
               <StepCheck done={s.done} onToggle={() => toggleStep(g, s.id)} label={`Mark “${s.text}” ${s.done ? 'not done' : 'done'}`} />
               <span className={cx('flex-1', s.done && 'text-muted line-through decoration-2')}>{s.text}</span>
-              <button type="button" aria-label={`Remove step “${s.text}”`} onClick={() => actions.upsert('goals', { ...g, steps: g.steps.filter((x) => x.id !== s.id) })} className="rounded-lg p-1 text-muted opacity-60 hover:opacity-100"><X size={14} aria-hidden /></button>
+              <button type="button" aria-label={`Remove step “${s.text}”`} onClick={() => actions.upsert('goals', { ...g, steps: g.steps.filter((x) => x.id !== s.id) })} className="rounded-md p-1 text-muted opacity-60 hover:opacity-100"><X size={14} aria-hidden /></button>
             </motion.li>
           ))}
         </AnimatePresence>
@@ -121,7 +121,7 @@ export default function Goals() {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Goals</p>
-            <h1 className="mt-2 font-condensed text-6xl uppercase leading-[.9] sm:text-7xl">Small steps, <span className="text-accent">real</span> moves.</h1>
+            <h1 className="mt-2 text-6xl leading-[.9] sm:text-7xl">Small steps, <span className="text-accent">real</span> moves.</h1>
           </div>
           {!editing && <button className="btn btn-primary" onClick={() => setEditing(true)}><Plus size={18} aria-hidden /> New goal</button>}
         </header>
@@ -132,7 +132,7 @@ export default function Goals() {
           <ul className="space-y-5">{active.map((g) => <GoalCard key={g.id} g={g} />)}</ul>
         )}
         {archived.length > 0 && (
-          <details className="rounded-2xl border-2 border-ink/10 p-4">
+          <details className="rounded-md border border-edge p-4">
             <summary className="cursor-pointer font-semibold">Archived ({archived.length})</summary>
             <ul className="mt-4 space-y-4">{archived.map((g) => <GoalCard key={g.id} g={g} />)}</ul>
           </details>

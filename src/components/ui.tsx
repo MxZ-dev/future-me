@@ -27,7 +27,7 @@ export function Page({ title, description, palette, children, className, image }
 
 export function PageLoader() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16" aria-busy="true" aria-live="polite">
+    <div className="mx-auto max-w-[1440px] px-5 sm:px-10 py-16" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading…</span>
       <div className="skeleton h-5 w-32" />
       <div className="skeleton mt-5 h-14 w-3/4 max-w-xl" />
@@ -63,33 +63,20 @@ export function Eyebrow({ children, icon: Icon, className }: { children: ReactNo
   )
 }
 
-/** Typographic contrast heading: one big word + small rest. */
-export function SplitHeading({ big, small, as: Tag = 'h2', className, italic }: { big: string; small: string; as?: 'h1' | 'h2' | 'h3'; className?: string; italic?: boolean }) {
-  return (
-    <Tag className={cx('leading-[.95]', className)}>
-      <span className="block text-base font-semibold tracking-[.01em] text-muted sm:text-lg">{small}</span>
-      <motion.span
-        initial={{ opacity: 0, y: '40%' }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className={cx('mt-2 block', italic ? 'font-display text-5xl font-[500] italic tracking-[-.02em] sm:text-6xl' : 'display text-[2.6rem] sm:text-6xl')}>{big}</motion.span>
-    </Tag>
-  )
-}
-
 export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="daybreak relative flex flex-col items-start gap-3 overflow-hidden rounded-[21px] border-2 border-dashed border-ink/30 p-g4">
-      <motion.span animate={{ y: [0, -6, 0], rotate: [0, -6, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        className="grid h-13 w-13 place-items-center rounded-2xl border-2 border-ink bg-primary text-on-primary shadow-[3px_3px_0_var(--shadow-c)]"><Icon size={22} aria-hidden /></motion.span>
-      <h2 className="font-wide text-lg font-[800] uppercase tracking-tight">{title}</h2>
-      <p className="text-muted">{body}</p>
+    <div className="flex flex-col items-start gap-3 rounded-md bg-soft p-g4">
+      <Icon size={30} aria-hidden />
+      <h2 className="text-2xl font-extrabold leading-tight">{title}</h2>
+      <p className="max-w-xl text-muted">{body}</p>
       {action}
     </div>
   )
 }
 
-export function Meter({ value, label, className, color = 'linear-gradient(90deg, var(--primary), var(--accent))' }: { value: number; label?: string; className?: string; color?: string }) {
+export function Meter({ value, label, className, color = 'var(--lc)' }: { value: number; label?: string; className?: string; color?: string }) {
   return (
-    <div className={cx('h-2.5 w-full overflow-hidden rounded-full bg-soft', className)} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-label={label}>
+    <div className={cx('h-2 w-full overflow-hidden rounded-full bg-line', className)} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-label={label}>
       <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} whileInView={{ width: `${Math.max(2, Math.min(100, value))}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} />
     </div>
   )
@@ -116,8 +103,8 @@ export function Toaster() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-8" role="status" aria-live="polite">
       {list.map((t) => (
-        <motion.div key={t.id} initial={{ opacity: 0, y: 21, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 26 }} className="pointer-events-auto flex items-center gap-2 rounded-full border-2 border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-bg shadow-[4px_4px_0_var(--color-violet)]">
-          <span className="h-2 w-2 rounded-full bg-lime" aria-hidden />
+        <motion.div key={t.id} initial={{ opacity: 0, y: 21, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 26 }} className="dark-band pointer-events-auto flex items-center gap-3 rounded-md px-5 pb-2.5 pt-3 font-semibold">
+          <span className="h-3 w-3 rounded-full bg-accent" aria-hidden />
           {t.text}
         </motion.div>
       ))}

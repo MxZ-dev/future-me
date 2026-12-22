@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
-import { AnimatePresence } from 'motion/react'
+import { Route, Routes } from 'react-router-dom'
+import Wipe, { useWipe } from './components/fx/Wipe'
 import Layout from './components/Layout'
 import { PageLoader } from './components/ui'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -22,13 +22,13 @@ const Legal = lazy(() => import('./pages/Legal'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
-  const location = useLocation()
+  const { location, phase } = useWipe()
   const top = location.pathname.split('/')[1] ?? ''
   const key = top === 'journey' ? 'journey' : location.pathname
   return (
-    <Layout>
+    <Layout pathname={location.pathname}>
+      <Wipe phase={phase} seed={location.pathname.length} />
       <ErrorBoundary resetKey={location.pathname}>
-        <AnimatePresence mode="wait" initial={false}>
           <Suspense fallback={<PageLoader />} key={key}>
             <Routes location={location}>
               <Route path="/" element={<Landing />} />
@@ -53,7 +53,6 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
-        </AnimatePresence>
       </ErrorBoundary>
     </Layout>
   )

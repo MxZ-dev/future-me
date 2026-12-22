@@ -29,7 +29,7 @@ export default function SearchBox({ value, onChange, className, autoFocus, onPic
   return (
     <div className={cx('relative', className)}>
       <label htmlFor={`${listId}-in`} className="sr-only">{label}</label>
-      <div className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-surface px-4 shadow-[4px_4px_0_var(--ink)] focus-within:ring-4 focus-within:ring-accent/30">
+      <div className="flex items-center gap-3 rounded-md border border-edge bg-surface px-4 focus-within:ring-4 focus-within:ring-accent/30">
         <Search size={20} aria-hidden className="shrink-0 text-muted" />
         <input
           ref={input} id={`${listId}-in`} type="search" autoComplete="off" autoFocus={autoFocus}
@@ -43,17 +43,17 @@ export default function SearchBox({ value, onChange, className, autoFocus, onPic
           onKeyDown={onKey}
           className="h-14 w-full bg-transparent text-lg outline-none placeholder:text-muted/70"
         />
-        {value && <button type="button" aria-label="Clear search" onClick={() => { onChange(''); input.current?.focus() }} className="rounded-lg p-1.5 hover:bg-soft"><X size={18} aria-hidden /></button>}
+        {value && <button type="button" aria-label="Clear search" onClick={() => { onChange(''); input.current?.focus() }} className="rounded-md p-1.5 hover:bg-soft"><X size={18} aria-hidden /></button>}
       </div>
       {show && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border-2 border-ink bg-surface shadow-[6px_6px_0_var(--ink)]">
+        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-md border border-edge bg-surface ">
           {suggestions.length === 0 && <li className="px-4 py-3 text-sm text-muted">No careers match yet — try a broader word like “science” or “people”.</li>}
           {suggestions.map((c, i) => (
             <li key={c.slug} id={`${listId}-${i}`} role="option" aria-selected={i === active}
               onMouseDown={(e) => { e.preventDefault(); go(c.slug) }} onMouseEnter={() => setActive(i)}
               className={cx('flex cursor-pointer items-baseline justify-between gap-3 px-4 py-2.5', i === active && 'bg-tint')}>
               <span className="font-semibold">{c.name}</span>
-              <span className="shrink-0 text-xs text-muted">{categoryById(c.category)?.short}</span>
+              <span className="shrink-0 text-sm text-muted">{categoryById(c.category)?.short}</span>
             </li>
           ))}
         </ul>

@@ -1,33 +1,32 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Compass, Home, Sparkles } from 'lucide-react'
+import { motion } from 'motion/react'
 import { Page } from '../components/ui'
 import SearchBox from '../components/SearchBox'
-import { useState } from 'react'
-import { motion } from 'motion/react'
-import { Starfield } from '../components/fx'
+import { SplitReveal } from '../components/fx'
 
 export default function NotFound() {
   const [q, setQ] = useState('')
   return (
     <Page title="Page not found" description="This page doesn’t exist.">
-      <section className="dark-band sky-gradient relative -mt-[76px] min-h-[100svh] overflow-hidden pt-[76px]">
-      <div className="absolute inset-0" aria-hidden><Starfield /></div>
-      <div className="relative mx-auto max-w-3xl px-5 py-g5 text-center sm:px-6">
-        <motion.p initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 12 }} className="font-pixel text-sm uppercase tracking-widest text-accent">Error 404 · oops</motion.p>
-        <h1 className="mt-4 leading-[.95]">
-          <motion.span initial={{ y: 40, opacity: 0, rotate: -4 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 14 }} className="display block text-6xl sm:text-8xl">Wrong turn.</motion.span>
-          <span className="mt-2 block font-display text-3xl font-[300] italic gradient-text">Happens on every good journey.</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-md text-ink/80">We couldn’t find that page. Try searching for a career, or head somewhere new.</p>
-        <div className="light-band mx-auto mt-8 max-w-md rounded-2xl text-left">
-          <SearchBox value={q} onChange={setQ} label="Search careers" placeholder="e.g. pilot, designer, lawyer" />
+      <section className="dark-band relative -mb-g6 overflow-hidden pb-g6">
+        <div className="mx-auto max-w-[1440px] px-5 pt-g6 sm:px-10">
+          <SplitReveal as="h1" text="End of the line." className="display text-6xl sm:text-[8.5rem]" />
         </div>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link to="/" className="btn btn-primary"><Home size={17} aria-hidden /> Home</Link>
-          <Link to="/careers" className="btn"><Compass size={17} aria-hidden /> Careers</Link>
-          <Link to="/discover" className="btn"><Sparkles size={17} aria-hidden /> Discover</Link>
+        <div className="relative mt-g4 h-16" aria-hidden>
+          <motion.span className="absolute left-0 top-6 h-4 w-[72%] origin-left bg-accent" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }} />
+          <motion.span className="absolute left-[72%] top-0 h-16 w-4 bg-accent" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.8, type: 'spring', stiffness: 400, damping: 16 }} />
+          <motion.span className="absolute top-[18px] h-7 w-20 rounded-full bg-white" initial={{ left: '-10%' }} animate={{ left: ['-10%', 'calc(72% - 84px)', 'calc(72% - 100px)', 'calc(72% - 90px)'] }} transition={{ delay: 0.7, duration: 1.5, times: [0, 0.7, 0.85, 1], ease: 'easeOut' }} />
         </div>
-      </div>
+        <div className="mx-auto max-w-[1440px] px-5 pt-g3 sm:px-10">
+          <p className="max-w-md text-lg text-muted">There’s no page at this address. Search for a career, or change here for somewhere new.</p>
+          <div className="light-band mt-g3 max-w-md rounded-md bg-transparent"><SearchBox value={q} onChange={setQ} label="Search careers" placeholder="Pilot, designer, lawyer…" /></div>
+          <div className="mt-g3 flex flex-wrap gap-2">
+            <Link to="/" className="btn btn-primary">Home</Link>
+            <Link to="/careers" className="btn">Careers</Link>
+            <Link to="/discover" className="btn">Discover</Link>
+          </div>
+        </div>
       </section>
     </Page>
   )

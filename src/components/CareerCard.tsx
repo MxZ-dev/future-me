@@ -1,14 +1,12 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
 import { Bookmark, BookmarkCheck, ChartPie } from 'lucide-react'
 import type { Career } from '../data/types'
-import { categoryById } from '../data/categories'
-import { iconFor } from '../lib/icons'
 import { actions, useStore } from '../lib/store'
 import { salaryText } from '../lib/format'
+import { lineVars } from '../lib/lines'
 import { play } from '../lib/sound'
 import { cx, toast } from './ui'
-import SpotlightCard from './fx/SpotlightCard'
+import LineBadge from './wayfinding/LineBadge'
 
 export const DEMAND_LABEL = { high: 'High demand', growing: 'Growing', steady: 'Steady', competitive: 'Competitive' } as const
 
@@ -16,50 +14,54 @@ export function SaveButtons({ slug, name, size = 'sm' }: { slug: string; name: s
   const s = useStore((st) => st.saved.find((x) => x.slug === slug))
   const saved = !!s
   const chart = !!s?.inChart
+  const base = size === 'sm' ? 'grid h-11 w-11 place-items-center rounded-md transition-colors hover:bg-soft' : 'btn'
+  const on = size === 'sm' ? 'text-ink' : 'btn-primary'
+  const off = size === 'sm' ? 'text-muted hover:text-ink' : ''
   return (
-    <div className="flex gap-1.5">
+    <div className={cx('flex shrink-0', size === 'sm' ? '' : 'gap-2')}>
       <button type="button" aria-pressed={saved} title={saved ? 'Remove bookmark' : 'Bookmark'}
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); actions.toggleSaved(slug, 'saved'); play('save'); toast(saved ? `Removed ${name}` : `Bookmarked ${name}`) }}
-        className={cx('inline-flex items-center gap-1.5 rounded-full border-2 border-ink font-semibold transition-all active:scale-90', size === 'sm' ? 'h-9 px-2.5 text-xs' : 'h-11 px-4 text-sm', saved ? 'bg-ink text-bg' : 'bg-surface hover:bg-soft')}>
-        <motion.span key={saved ? 'on' : 'off'} initial={{ scale: 0.4, rotate: -25 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 14 }} className="inline-flex">
-          {saved ? <BookmarkCheck size={16} aria-hidden /> : <Bookmark size={16} aria-hidden />}
-        </motion.span>
+        onClick={() => { actions.toggleSaved(slug, 'saved'); play('save'); toast(saved ? `Removed ${name}` : `Bookmarked ${name}`) }} className={cx(base, saved ? on : off)}>
+        {saved ? <BookmarkCheck size={20} className={size === 'sm' ? 'fill-sign' : ''} aria-hidden /> : <Bookmark size={20} aria-hidden />}
         <span className={size === 'sm' ? 'sr-only' : ''}>{saved ? 'Bookmarked' : 'Bookmark'}</span>
       </button>
       <button type="button" aria-pressed={chart} title={chart ? 'Remove from my chart' : 'Add to my profile chart'}
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); actions.toggleSaved(slug, 'chart'); play('save'); toast(chart ? 'Removed from your chart' : `Added ${name} to your chart`) }}
-        className={cx('inline-flex items-center gap-1.5 rounded-full border-2 border-ink font-semibold transition-all active:scale-90', size === 'sm' ? 'h-9 px-2.5 text-xs' : 'h-11 px-4 text-sm', chart ? 'bg-accent text-on-accent' : 'bg-surface hover:bg-soft')}>
-        <motion.span key={chart ? 'on' : 'off'} initial={{ scale: 0.4, rotate: 25 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 14 }} className="inline-flex"><ChartPie size={16} aria-hidden /></motion.span>
+        onClick={() => { actions.toggleSaved(slug, 'chart'); play('save'); toast(chart ? 'Removed from your chart' : `Added ${name} to your chart`) }} className={cx(base, chart ? on : off)}>
+        <ChartPie size={20} className={size === 'sm' && chart ? 'fill-sign' : ''} aria-hidden />
         <span className={size === 'sm' ? 'sr-only' : ''}>{chart ? 'In my chart' : 'Add to chart'}</span>
       </button>
     </div>
   )
 }
 
-export default function CareerCard({ c, fit, reason, i = 0 }: { c: Career; fit?: number; reason?: string; i?: number }) {
+/** Wrap rows in this: it gives them the width they adapt to. */
+export function CareerList({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <ul className={cx('@container', className)}>{children}</ul>
+}
+
+/** A career as a stop on its field's line. Rows stack into one continuous track. */
+export default function CareerCard({ c, fit, reason, badge = true }: { c: Career; fit?: number; reason?: string; badge?: boolean }) {
   const country = useStore((s) => s.settings.country)
   const currency = useStore((s) => s.settings.currency)
-  const cat = categoryById(c.category)
-  const Icon = iconFor(cat?.icon ?? '')
   return (
-    <motion.div initial={{ opacity: 0, y: 21, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: Math.min(i, 10) * 0.04, duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="h-full">
-      <Link to={`/careers/${c.slug}`} className="group block h-full rounded-[21px]">
-        <SpotlightCard className="card card-hover flex h-full flex-col p-g3">
-          <div className="flex items-start justify-between gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl border-2 border-ink bg-tint transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110 group-hover:bg-primary group-hover:text-on-primary"><Icon size={20} aria-hidden /></span>
-            <SaveButtons slug={c.slug} name={c.name} />
-          </div>
-          <p className="mt-g2 text-[11px] font-bold uppercase tracking-[.14em] text-muted">{cat?.short}</p>
-          <h3 className="mt-1 font-wide text-lg font-[800] leading-tight tracking-[-.02em]">{c.name}</h3>
-          <p className="mt-1 text-sm text-muted">{c.tagline}</p>
-          {reason && <p className="mt-2 rounded-xl bg-soft px-3 py-2 text-sm"><span className="font-semibold">Why: </span>{reason}</p>}
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-g2 text-xs">
-            {fit != null && <span className="rounded-full border-2 border-ink bg-lime px-2.5 py-0.5 font-[800] text-night tabular">{fit}% fit</span>}
-            <span className="rounded-full bg-soft px-2.5 py-1 font-semibold">{salaryText(c.salary[country][1], country, currency)} typical</span>
-            <span className="rounded-full border border-ink/20 px-2.5 py-1">{DEMAND_LABEL[c.demand]}</span>
-          </div>
-        </SpotlightCard>
-      </Link>
-    </motion.div>
+    <li className="ln group relative flex items-stretch gap-3 @2xl:gap-5" style={lineVars(c.category)}>
+      <span aria-hidden className="relative w-5 shrink-0">
+        <span className="absolute inset-y-0 left-[7px] w-1.5 bg-lc" />
+        <span className="absolute left-0 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-[4px] border-lc bg-bg transition-transform duration-200 group-hover:scale-[1.35]" />
+      </span>
+      <div className="flex min-w-0 flex-1 items-center gap-3 border-b border-line py-3.5 @2xl:gap-6">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-xl font-extrabold leading-tight tracking-[-.015em]">
+            <Link to={`/careers/${c.slug}`} className="underline-offset-4 after:absolute after:inset-0 hover:underline">{c.name}</Link>
+          </h3>
+          <p className="mt-0.5 leading-snug text-muted">{c.tagline}</p>
+          {reason && <p className="mt-1 leading-snug"><span className="font-bold">Why:</span> {reason}</p>}
+          <p className="mt-1 font-semibold @2xl:hidden">{fit != null && <span className="mr-3 rounded bg-sign px-1.5 pb-px pt-1 text-night tabular">{fit}% fit</span>}{salaryText(c.salary[country][1], country, currency)} <span className="font-normal text-muted">typical, {DEMAND_LABEL[c.demand].toLowerCase()}</span></p>
+        </div>
+        {fit != null && <p className="hidden w-20 shrink-0 text-3xl font-extrabold tracking-[-.03em] tabular @2xl:block">{fit}%<span className="block text-sm font-medium tracking-normal text-muted">fit</span></p>}
+        <p className="hidden w-32 shrink-0 font-bold tabular @2xl:block">{salaryText(c.salary[country][1], country, currency)}<span className="block text-sm font-medium text-muted">{DEMAND_LABEL[c.demand]}</span></p>
+        {badge && <LineBadge category={c.category} className="hidden @md:grid" />}
+        <div className="relative z-[1] flex flex-col @sm:block"><SaveButtons slug={c.slug} name={c.name} /></div>
+      </div>
+    </li>
   )
 }
