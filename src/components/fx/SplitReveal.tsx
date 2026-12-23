@@ -1,13 +1,18 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, useAnimationControls, useReducedMotion } from 'motion/react'
 import { EASE } from './motion'
 import { cx } from '../ui'
+
+function Hop({ children }: { children: string }) {
+  const go = useAnimationControls()
+  return <motion.span className="inline-block" animate={go} onPointerEnter={(e) => { if (e.pointerType === 'mouse') void go.start({ y: ['0em', '-.2em', '0em'], rotate: [0, e.movementX >= 0 ? 9 : -9, 0], scaleY: [1, 1.12, 1], transition: { duration: 0.75, times: [0, 0.3, 1], ease: ['easeOut', [0.3, 1.9, 0.5, 1]] } }) }}>{children}</motion.span>
+}
 
 /**
  * Heading that rises in word by word behind a mask.
  * Words in *asterisks* or _underscores_ turn into script.
  */
-export default function SplitReveal({ text, as: Tag = 'h2', className, delay = 0, once = true, wordClass }: {
-  text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string; delay?: number; once?: boolean; wordClass?: string
+export default function SplitReveal({ text, as: Tag = 'h2', className, delay = 0, once = true, wordClass, lively }: {
+  text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string; delay?: number; once?: boolean; wordClass?: string; /** Letters hop when the pointer runs over them. */ lively?: boolean
 }) {
   const reduce = useReducedMotion()
   const lines = text.split('\n')
@@ -30,7 +35,7 @@ export default function SplitReveal({ text, as: Tag = 'h2', className, delay = 0
                   className={cx('inline-block', script && 'hl', wordClass)}
                   variants={{ down: { y: '118%', rotate: 7, opacity: 0 }, up: { y: '0%', rotate: 0, opacity: 1, transition: { duration: 0.9, delay: delay + n * 0.07, ease: EASE } } }}
                 >
-                  {word}
+                  {lively && !script && !reduce ? [...word].map((c, k) => <Hop key={k}>{c}</Hop>) : word}
                 </motion.span>
                 {' '}
               </motion.span>

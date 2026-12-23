@@ -192,7 +192,7 @@ img, svg { max-width: 100%; }
 .beam { stroke-dasharray: .2 1.4; animation: beam 3.3s linear infinite; }
 
 /* Field tiles */
-.tile { transition: color 260ms 80ms; }
+.tile { transition: color 260ms 80ms, transform 260ms ease-out; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 .tile::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 40%; width: 60%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--t); transform: scale(0); transition: transform 620ms var(--ease-out-expo); }
 .tile:hover::before, .tile:focus-visible::before { transform: scale(4.6); }
 .tile:hover, .tile:focus-visible { color: var(--tf); }
@@ -203,3 +203,18 @@ img, svg { max-width: 100%; }
 .wipe:not([data-phase="cover"]):not([data-phase="reveal"]) { visibility: hidden; }
 .tile-late { transition: scale 620ms cubic-bezier(.3,1.7,.5,1), rotate 620ms cubic-bezier(.3,1.7,.5,1), translate 520ms cubic-bezier(.3,1.5,.5,1); translate: 0 30%; }
 .tile:hover .tile-late, .tile:focus-visible .tile-late { translate: 0 0; }
+
+/* Pile of field objects */
+.pit { display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 4px; padding: 12px; }
+.pit li { width: 84px; } .pit a { display: block; border-radius: 50%; touch-action: pan-y; } .pit img { width: 100%; aspect-ratio: 1; object-fit: contain; user-select: none; }
+.pit[data-live] { display: block; padding: 0; } .pit[data-live] li { position: absolute; left: 0; top: 0; will-change: transform; cursor: grab; } .pit[data-live] li:active { cursor: grabbing; }
+.pit a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Racing names */
+.name-link { transition: opacity 260ms; } .display:has(> div > .name-link:hover) .name-link:not(:hover) { opacity: .16; }
+
+/* Things you press into the sky */
+.puffed { position: absolute; width: 230px; max-width: none; translate: -50% -50%; animation: puffed 4.2s ease-out both; }
+@keyframes puffed { 0% { scale: .1; opacity: 0; } 12% { scale: 1.08; opacity: 1; } 20% { scale: 1; } 70% { opacity: 1; } 100% { scale: 1.1; transform: translateX(90px); opacity: 0; } }
+.shoot { position: absolute; width: 190px; height: 3px; border-radius: 9px; background: linear-gradient(90deg, transparent, #fff); rotate: 152deg; transform-origin: right; animation: shoot 1.2s cubic-bezier(.2,.6,.3,1) both; }
+@keyframes shoot { 0% { transform: translateX(-190px) scaleX(0); opacity: 1; } 35% { transform: translateX(120px) scaleX(1); opacity: 1; } 100% { transform: translateX(760px) scaleX(.3); opacity: 0; } }

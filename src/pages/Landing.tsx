@@ -8,6 +8,10 @@ import { useStore, type CountryCode } from '../lib/store'
 import { NumberTicker, Reveal, SplitReveal } from '../components/fx'
 import FieldBadge from '../components/FieldBadge'
 import FieldObject from '../components/three/FieldObject'
+import Flight from '../components/Flight'
+import Globe from '../components/Globe'
+import Names from '../components/Names'
+import Pit from '../components/Pit'
 import Ring from '../components/Ring'
 import Sky from '../components/Sky'
 import { CAREERS, careerBySlug } from '../data/careers'
@@ -22,8 +26,10 @@ export default function Landing() {
       <Hero />
       <Statement />
       <Become />
+      <Flight />
       <Pocket />
       <Question />
+      <Names />
       <Inside />
       <Choose />
       <Close />
@@ -31,16 +37,20 @@ export default function Landing() {
   )
 }
 
-const Go = ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => <Link to={to} className={cx('btn btn-lg btn-go', className)}>{children} <i aria-hidden><ArrowUpRight size={20} /></i></Link>
+/** The main button leans towards your pointer. */
+function Go({ to, children, className }: { to: string; children: ReactNode; className?: string }) {
+  const x = useSpring(0, { stiffness: 220, damping: 14 }), y = useSpring(0, { stiffness: 220, damping: 14 }), reduce = useReducedMotion()
+  return <motion.span className="inline-block" style={{ x, y }} onPointerMove={(e) => { if (reduce || e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); x.set((e.clientX - r.left - r.width / 2) * 0.22); y.set((e.clientY - r.top - r.height / 2) * 0.32) }} onPointerLeave={() => { x.set(0); y.set(0) }}><Link to={to} className={cx('btn btn-lg btn-go', className)}>{children} <i aria-hidden><ArrowUpRight size={20} /></i></Link></motion.span>
+}
 
 function Hero() {
   const started = useStore((s) => s.attempts.length + s.saved.length + s.missions.length > 0)
   const name = useStore((s) => s.settings.name)
   return (
     <section>
-      <Sky className="mx-2 -mt-[68px] flex min-h-[calc(100svh-16px)] flex-col rounded-[32px] pt-[68px]" bank="h-[17%]" sunClass="right-[-8px] top-[404px] max-sm:scale-[.62] sm:right-[8%] sm:top-28">
+      <Sky living className="mx-2 -mt-[68px] flex min-h-[calc(100svh-16px)] flex-col rounded-[32px] pt-[68px]" bank="h-[17%]" sunClass="right-[-8px] top-[404px] max-sm:scale-[.62] sm:right-[8%] sm:top-28">
         <div className="relative z-[3] mx-auto max-w-5xl px-5 pt-[clamp(1.4rem,4svh,3.5rem)] text-center">
-          <SplitReveal as="h1" text="Your future is *wide open.*" className="display text-[clamp(3.3rem,15.5vw,5rem)] sm:text-[min(9.4vw,13.6svh)]" />
+          <SplitReveal as="h1" text="Your future is *wide open.*" lively className="display text-[clamp(3.3rem,15.5vw,5rem)] sm:text-[min(9.4vw,13.6svh)]" />
           <p className="mx-auto mt-g2 max-w-lg text-lg sm:text-xl">{started ? `Welcome back${name ? `, ${name.split(' ')[0]}` : ''}. Pick up where you left off.` : 'Find out what fits you, then try the job for ten minutes. Free, no sign-up, ages 12 and up.'}</p>
           <div className="mt-g3 flex flex-wrap items-center justify-center gap-2">
             <Go to={started ? '/journey' : '/discover'}>{started ? 'Continue my journey' : 'Start discovering'}</Go>
@@ -220,15 +230,16 @@ function Inside() {
     <section className="mx-auto max-w-[1480px] px-2 py-g6" aria-labelledby="in-h">
       <h2 id="in-h" className="sr-only">What’s inside</h2>
       <div className="grid gap-2 lg:grid-cols-[1.45fr_1fr]">
-        <Reveal className="flex flex-col overflow-hidden rounded-[32px] p-g3 sm:p-g4 lg:row-span-2" style={toneVars('blue')}>
+        <Reveal className="relative isolate flex flex-col overflow-hidden rounded-[32px] p-g3 sm:p-g4 lg:row-span-2" style={toneVars('blue')}>
           <h3 className="text-2xl font-bold tracking-[-.03em] sm:text-3xl">See what it really pays, where you live</h3>
           <div className="mt-g3 flex flex-wrap gap-1.5" role="group" aria-label="Country">
             {PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => setPlace(p.id)} className={cx('chip', place === p.id && 'chip-on')}>{p.name}</button>)}
           </div>
-          <div className="mt-auto pt-g5">
+          <Globe place={place} className="mx-auto mt-g2 w-[min(100%,340px)] lg:absolute lg:right-[-90px] lg:top-[84px] lg:-z-[1] lg:mt-0 lg:w-[460px]" />
+          <div className="mt-auto pt-g3">
             <p className="text-muted">A typical airline pilot earns about</p>
             <NumberTicker key={place} value={pilot.salary[place][1]} duration={1.1} format={(n) => money(n, cur)} className="display block text-[clamp(3.8rem,11vw,10rem)]" />
-            <p className="text-muted">a year before tax. It’s an estimate, and every career page shows its sources.</p>
+            <p className="max-w-xs text-muted">a year before tax. It’s an estimate, and every career page shows its sources.</p>
           </div>
         </Reveal>
         <Reveal delay={0.08} className="card p-g3 sm:p-g4">
@@ -254,8 +265,12 @@ function Inside() {
             <circle cx={24} cy={85} r={13} fill="var(--ink)" /><circle cx={396} cy={85} r={14} fill="none" stroke="var(--ink)" strokeWidth={4} /><circle cx={396} cy={85} r={5} fill="var(--lc)" />
           </svg>
         </Reveal>
-        <div className="grid gap-2 sm:grid-cols-3 lg:col-span-2">
-          <Reveal className="group relative min-h-[300px] overflow-hidden rounded-[32px]" style={toneVars('lime')}><Link to="/careers" className="absolute inset-0 flex flex-col justify-between p-g3 sm:p-g4"><span className="display text-8xl">192</span><span className="flex items-end justify-between text-xl font-semibold leading-tight">careers to<br />wander through <ArrowUpRight size={30} aria-hidden className="transition-transform duration-500 group-hover:rotate-45" /></span></Link></Reveal>
+        <div className="grid gap-2 sm:grid-cols-2 lg:col-span-2">
+          <div className="relative isolate h-[560px] overflow-hidden rounded-[32px] sm:col-span-2 sm:h-[640px]" style={toneVars('lime')}>
+            <p aria-hidden className="display absolute inset-x-0 top-[22%] -z-[1] text-center sm:top-[4%] text-[clamp(10rem,33vw,31rem)] !leading-[.86]" style={{ color: 'var(--word)' }}>192</p>
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] flex flex-wrap items-start justify-between gap-2 p-g3 sm:p-g4"><h3 className="text-2xl font-semibold leading-[1.05] tracking-[-.045em] sm:text-4xl">192 careers in 16 fields.<br />Throw them around.</h3><Link to="/careers" className="btn btn-primary pointer-events-auto">See them all <ArrowUpRight size={18} aria-hidden /></Link></div>
+            <Pit className="absolute inset-0" />
+          </div>
           <Reveal delay={0.06} className="group relative min-h-[300px] overflow-hidden rounded-[32px]"><Link to="/stories" className="absolute inset-0"><img src="/photos/peak.webp" alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-110" /><span className="absolute inset-x-3 bottom-3 rounded-[20px] bg-white p-3 text-lg font-semibold text-night">Read how real careers changed direction</span></Link></Reveal>
           <Reveal delay={0.12} className="flex min-h-[300px] flex-col justify-between rounded-[32px] bg-night p-g3 text-white sm:p-g4"><span className="display text-6xl">Free <span className="hl">forever</span></span><span className="text-lg">No ads, no sign-up, no paywall later.</span></Reveal>
         </div>
@@ -298,7 +313,7 @@ function Choose() {
 function Close() {
   return (
     <section aria-labelledby="who-h">
-      <Sky className="mx-2 rounded-[32px]" bank="h-[130px] sm:h-[210px]" sunClass="right-[9%] top-14 hidden lg:grid">
+      <Sky living className="mx-2 rounded-[32px]" bank="h-[130px] sm:h-[210px]" sunClass="right-[9%] top-14 hidden lg:grid">
         <div className="relative z-[3] mx-auto max-w-5xl px-5 pb-[210px] pt-g6 text-center sm:pb-[300px]">
           <h2 id="who-h" className="display text-[clamp(2.6rem,6.4vw,6rem)]">“What do you want to be?” deserves better than a <span className="hl">guess.</span></h2>
           <p className="mx-auto mt-g3 max-w-md text-lg">We’re Zayan and Yuvaan, two students who built the thing we wanted when people asked us.</p>

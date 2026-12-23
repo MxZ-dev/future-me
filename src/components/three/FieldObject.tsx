@@ -6,7 +6,7 @@ import type { Steer } from './ObjectScene'
 
 const Scene = lazy(() => import('./ObjectScene'))
 let ok: boolean | null = null
-function canRender() {
+export function canRender() {
   if (ok === null) { try { const gl = document.createElement('canvas').getContext('webgl2'); ok = !!gl; gl?.getExtension('WEBGL_lose_context')?.loseContext() } catch { ok = false } }
   return ok
 }

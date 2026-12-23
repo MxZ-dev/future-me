@@ -10,6 +10,8 @@ import FeedbackButton from './Feedback'
 import { Toaster, cx } from './ui'
 import Companion from './Companion'
 import { Wordmark } from './fx'
+import Sparks from './fx/Sparks'
+import { finePointer, prefersReducedMotion } from './fx/motion'
 import { fx, cueJustPlayed } from '../lib/sound'
 
 const CommandPalette = lazy(() => import('./CommandPalette'))
@@ -67,11 +69,25 @@ export default function Layout({ children, pathname }: { children: ReactNode; pa
     addEventListener('click', on, true)
     return () => removeEventListener('click', on, true)
   }, [])
+  // Tiles lean under the pointer
+  useEffect(() => {
+    if (prefersReducedMotion() || !finePointer()) return
+    let was: HTMLElement | null = null
+    const on = (e: PointerEvent) => {
+      const el = e.target instanceof Element ? e.target.closest<HTMLElement>('.tile') : null
+      if (was && was !== el) { was.style.removeProperty('--rx'); was.style.removeProperty('--ry') }
+      was = el; if (!el) return
+      const r = el.getBoundingClientRect(); el.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * 15).toFixed(1)}deg`); el.style.setProperty('--rx', `${((0.5 - (e.clientY - r.top) / r.height) * 13).toFixed(1)}deg`)
+    }
+    addEventListener('pointermove', on, { passive: true })
+    return () => removeEventListener('pointermove', on)
+  }, [])
   useEffect(() => { if (cmdk || menu) lenis?.stop(); else lenis?.start() }, [cmdk, menu])
 
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="skip-link">Skip to content</a>
+      <Sparks />
       {!mission && (
         <header className="sticky top-2 z-40 mx-auto mt-2 h-[60px] w-[calc(100%-32px)] max-w-[1180px] rounded-full bg-bg shadow-[0_1px_0_rgb(6_19_31/.08),0_14px_34px_-18px_rgb(6_19_31/.45)]">
           <nav aria-label="Main" className="flex h-full items-stretch gap-1 pl-4 pr-2">

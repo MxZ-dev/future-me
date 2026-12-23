@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { fx } from '../lib/sound'
-import { prefersReducedMotion } from './fx/motion'
+import { finePointer, prefersReducedMotion } from './fx/motion'
 import { cx } from './ui'
+
+const CloudShader = lazy(() => import('./fx/CloudShader'))
 
 /* Day or night is one switch for every sky on the site. */
 let night = false
@@ -18,8 +20,15 @@ const vars = (n: boolean) => ({
 const PUFFS = [{ y: 13, w: 330, t: 95, o: -20, z: 0.5 }, { y: 30, w: 210, t: 130, o: -88, z: 0.3 }, { y: 6, w: 240, t: 112, o: -64, z: 0.35 }, { y: 44, w: 420, t: 84, o: -50, z: 0.8 }]
 
 /** A sky with drifting clouds. Click the sun and it becomes night, everywhere. */
-export default function Sky({ children, className, bank = 'h-[20%]', sun = true, sunClass = 'right-[7%] top-24' }: { children: ReactNode; className?: string; bank?: string; sun?: boolean; sunClass?: string }) {
+export default function Sky({ children, className, bank = 'h-[20%]', sun = true, sunClass = 'right-[7%] top-24', living }: { /** Clouds you can push with the pointer. */ living?: boolean; children: ReactNode; className?: string; bank?: string; sun?: boolean; sunClass?: string }) {
   const n = useNight(), ref = useRef<HTMLDivElement>(null)
+  const [gl, setGl] = useState<'off' | 'load' | 'on'>(() => living && finePointer() && !prefersReducedMotion() ? 'load' : 'off'), [marks, setMarks] = useState<{ id: number; x: number; y: number; n: boolean }[]>([])
+  // Press the open sky: a cloud puffs up by day, a star shoots by night
+  const poke = (e: MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion() || (e.target as Element).closest('a, button, input, select, textarea, label, li, [role=group]')) return
+    const r = ref.current!.getBoundingClientRect(), m = { id: performance.now(), x: e.clientX - r.left, y: e.clientY - r.top, n }
+    setMarks((l) => [...l.slice(-7), m]); fx(n ? 'chime' : 'pop'); setTimeout(() => setMarks((l) => l.filter((k) => k.id !== m.id)), n ? 1300 : 4200)
+  }
   const stars = useMemo(() => Array.from({ length: 70 }, (_, i) => ({ x: (i * 61.8) % 100, y: (i * 37.7 + (i % 7) * 9) % 72, s: 1 + (i % 3), d: (i % 9) * 0.45 })), [])
   useEffect(() => {
     if (prefersReducedMotion() || !matchMedia('(hover: hover)').matches) return
@@ -31,10 +40,12 @@ export default function Sky({ children, className, bank = 'h-[20%]', sun = true,
     return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', move) }
   }, [])
   return (
-    <div ref={ref} className={cx('sky', className)} data-night={n} style={vars(n)}>
+    <div ref={ref} onClick={poke} className={cx('sky', className)} data-night={n} style={vars(n)}>
       <div className="sky-night" aria-hidden>{stars.map((s, i) => <span key={i} className="absolute rounded-full bg-white" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, animation: `twinkle ${3 + (i % 4)}s ease-in-out ${s.d}s infinite` }} />)}</div>
       <div className="absolute inset-0 -z-[2] overflow-hidden" aria-hidden>
-        {PUFFS.map((c, i) => <div key={i} className="absolute left-0" style={{ top: `${c.y}%`, animation: `drift ${c.t}s linear ${(c.o / 100) * c.t}s infinite` }}><img src="/sky/puff.webp" alt="" className="cloud static opacity-95" style={{ width: c.w, transform: `translate(calc(var(--px,0) * ${-90 * c.z}px), calc(var(--py,0) * ${-50 * c.z}px)) scaleX(${i % 2 ? -1 : 1})` }} /></div>)}
+        {gl !== 'off' && <Suspense fallback={null}><div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: gl === 'on' ? 1 : 0 }}><CloudShader night={n} onReady={() => setGl('on')} onFail={() => setGl('off')} /></div></Suspense>}
+        {marks.map((m) => m.n ? <i key={m.id} className="shoot" style={{ left: m.x, top: m.y }} /> : <img key={m.id} src="/sky/puff.webp" alt="" className="puffed" style={{ left: m.x, top: m.y }} />)}
+        {gl !== 'on' && PUFFS.map((c, i) => <div key={i} className="absolute left-0" style={{ top: `${c.y}%`, animation: `drift ${c.t}s linear ${(c.o / 100) * c.t}s infinite` }}><img src="/sky/puff.webp" alt="" className="cloud static opacity-95" style={{ width: c.w, transform: `translate(calc(var(--px,0) * ${-90 * c.z}px), calc(var(--py,0) * ${-50 * c.z}px)) scaleX(${i % 2 ? -1 : 1})` }} /></div>)}
       </div>
       {sun && (
         <button type="button" onClick={() => setNight(!n)} aria-pressed={n} aria-label={n ? 'Turn it back to day' : 'Turn day into night'} className={cx('group absolute z-[5] grid h-24 w-24 place-items-center rounded-full', sunClass)}>
