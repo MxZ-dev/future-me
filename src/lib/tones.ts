@@ -16,7 +16,6 @@ const FIELD_TONE: Record<string, ToneName> = {
   performing: 'blue', media: 'orange', business: 'pink', finance: 'lime', policy: 'sky', environment: 'lime', education: 'orange', travel: 'blue',
 }
 export const toneOf = (field: string): ToneName => FIELD_TONE[field] ?? 'blue'
-export const objectColor = (field: string) => TONES[toneOf(field)].obj
 
 /** Re-points the semantic colours, so buttons, chips and text inside a panel all follow it. */
 export function toneVars(name: ToneName): CSSProperties {
