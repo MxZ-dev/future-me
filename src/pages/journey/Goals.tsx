@@ -45,7 +45,7 @@ function Editor({ initial, onDone }: { initial?: { title: string; why: string; c
         <ol className="space-y-2">
           {steps.map((s, i) => (
             <li key={i} className="flex gap-2">
-              <span className="grid h-11 w-8 place-items-center font-mono text-sm text-muted">{i + 1}</span>
+              <span className="grid h-11 w-8 place-items-center text-base font-semibold text-muted">{i + 1}</span>
               <input className="field flex-1" value={s} maxLength={160} aria-label={`Step ${i + 1}`} onChange={(e) => setSteps(steps.map((x, j) => (j === i ? e.target.value : x)))} placeholder="Something you can do in under an hour" />
               <button type="button" aria-label={`Remove step ${i + 1}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))} className="rounded-md px-2 hover:bg-soft"><X size={16} aria-hidden /></button>
             </li>
@@ -67,7 +67,7 @@ function GoalCard({ g }: { g: Goal }) {
   return (
     <motion.li layout id={g.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={cx('card scroll-mt-32 p-5 sm:p-6', g.archived && 'opacity-70')}>
       <div className="flex items-start gap-4">
-        <span className="relative grid shrink-0 place-items-center"><Ring value={pct} size={64} stroke={7} label={`${done} of ${g.steps.length} steps done`} /><span className="absolute font-mono text-sm font-bold">{Math.round(pct)}%</span></span>
+        <span className="relative grid shrink-0 place-items-center"><Ring value={pct} size={64} stroke={7} label={`${done} of ${g.steps.length} steps done`} /><span className="absolute text-base font-semibold font-bold">{Math.round(pct)}%</span></span>
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-bold leading-tight">{g.title}</h2>
           {g.why && <p className="mt-1 text-sm text-muted">Why: {g.why}</p>}
@@ -121,7 +121,7 @@ export default function Goals() {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Goals</p>
-            <h1 className="mt-2 text-6xl leading-[.9] sm:text-7xl">Small steps, <span className="text-accent">real</span> moves.</h1>
+            <h1 className="mt-2 display text-5xl sm:text-7xl">Small steps, <span className="hl">real</span> moves.</h1>
           </div>
           {!editing && <button className="btn btn-primary" onClick={() => setEditing(true)}><Plus size={18} aria-hidden /> New goal</button>}
         </header>

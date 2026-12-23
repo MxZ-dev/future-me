@@ -27,7 +27,7 @@ export default function App() {
   const key = top === 'journey' ? 'journey' : location.pathname
   return (
     <Layout pathname={location.pathname}>
-      <Wipe phase={phase} seed={location.pathname.length} />
+      <Wipe phase={phase} />
       <ErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={<PageLoader />} key={key}>
             <Routes location={location}>

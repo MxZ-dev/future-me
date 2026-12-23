@@ -64,7 +64,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
             role="combobox" aria-expanded aria-controls="cmdk-list" aria-activedescendant={items[active] ? `cmdk-${items[active].id}` : undefined}
             aria-label="Search careers, missions and pages" placeholder="Search careers, missions, pages…"
             className="h-16 w-full bg-transparent text-lg outline-none placeholder:text-muted/70" />
-          <kbd className="hidden rounded-md border border-ink/30 px-1.5 py-0.5 font-mono text-sm text-muted sm:block">esc</kbd>
+          <kbd className="hidden rounded-md border border-ink/30 px-1.5 py-0.5 text-base font-semibold text-muted sm:block">esc</kbd>
         </div>
         <ul id="cmdk-list" ref={listRef} role="listbox" className="max-h-[52vh] overflow-y-auto p-2" data-lenis-prevent>
           {items.length === 0 && <li className="px-3 py-6 text-center text-muted">Nothing yet. Try “animals”, “code” or “law”.</li>}

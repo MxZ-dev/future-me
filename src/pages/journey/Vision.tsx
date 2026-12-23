@@ -23,7 +23,7 @@ export default function Vision() {
   return (
     <Page title="Your vision" description="Imagine the person you want to become.">
       <div className="space-y-10 px-5 py-8 lg:px-0 lg:py-10">
-        <header className="relative overflow-hidden rounded-lg dark-band p-g3 sm:p-g5">
+        <header className="card relative overflow-hidden p-g3 sm:p-g5">
           <p className="eyebrow relative">Future self</p>
           <h1 className="display relative mt-3 text-5xl sm:text-7xl">Picture you, later.</h1>
           <p className="relative mt-4 max-w-xl text-muted">Not a job title — a person. How you spend your days, what you’re good at, who you help. You can change this whenever you change.</p>
@@ -51,7 +51,7 @@ export default function Vision() {
               <motion.button key={w} type="button" layout aria-pressed={words.includes(w)} onClick={() => flip(w)} whileTap={{ scale: 0.94 }} className={cx('chip h-11 px-4 text-base', words.includes(w) && 'chip-on')}>{w}</motion.button>
             ))}
           </div>
-          {words.length > 0 && <p className="mt-6 text-2xl font-extrabold sm:text-4xl">{words.join(' · ')}</p>}
+          {words.length > 0 && <p className="mt-6 text-2xl font-semibold sm:text-4xl">{words.join(' · ')}</p>}
         </section>
 
         <section className="card-soft flex flex-col gap-4 p-6 sm:flex-row sm:items-center">

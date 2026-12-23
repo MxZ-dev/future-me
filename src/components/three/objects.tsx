@@ -8,7 +8,7 @@ type P = { p?: V3; r?: V3; c: string; s?: number | V3 }
 const WHITE = '#f4f5f6', INK = '#343a45', YEL = '#ffce00'
 const PI = Math.PI
 
-const Mat = ({ c, glow }: { c: string; glow?: boolean }) => <meshStandardMaterial color={c} roughness={0.42} metalness={0.04} emissive={glow ? c : '#000'} emissiveIntensity={glow ? 0.6 : 0} />
+const Mat = ({ c, glow }: { c: string; glow?: boolean }) => <meshPhysicalMaterial color={c} roughness={0.34} metalness={0} clearcoat={0.7} clearcoatRoughness={0.22} emissive={glow ? c : '#000'} emissiveIntensity={glow ? 0.6 : 0} />
 const Box = ({ a, rad = 0.06, p, r, c, glow }: P & { a: V3; rad?: number; glow?: boolean }) => <RoundedBox args={a} radius={Math.min(rad, ...a.map((x) => x / 2.05))} smoothness={3} position={p} rotation={r}><Mat c={c} glow={glow} /></RoundedBox>
 const Cyl = ({ a, p, r, c, seg = 40 }: P & { a: V3; seg?: number }) => <mesh position={p} rotation={r}><cylinderGeometry args={[a[0], a[1], a[2], seg]} /><Mat c={c} /></mesh>
 const Ball = ({ a, p, s, c }: P & { a: number }) => <mesh position={p} scale={s}><sphereGeometry args={[a, 36, 28]} /><Mat c={c} /></mesh>

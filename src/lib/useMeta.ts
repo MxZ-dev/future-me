@@ -30,6 +30,6 @@ export function useMeta({ title, description, image, palette }: Meta) {
     const mission = palette === 'mission'
     if (mission) document.documentElement.dataset.mode = 'mission'
     else delete document.documentElement.dataset.mode
-    setTag('meta[name="theme-color"]', 'content', '#101216')
+    setTag('meta[name="theme-color"]', 'content', '#53adf5')
   }, [title, description, image, palette])
 }

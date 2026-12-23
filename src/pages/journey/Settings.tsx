@@ -87,7 +87,7 @@ export default function Settings() {
       <div className="space-y-8 px-5 py-8 lg:px-0 lg:py-10">
         <header>
           <p className="eyebrow">Settings</p>
-          <h1 className="mt-2 text-5xl sm:text-6xl">Make it <span className="font-extrabold ">yours</span>.</h1>
+          <h1 className="mt-2 display text-5xl sm:text-7xl">Make it <span className="hl">yours</span>.</h1>
         </header>
 
         <section className="card p-6 sm:p-8" aria-labelledby="s-you">

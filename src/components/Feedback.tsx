@@ -53,7 +53,7 @@ function FeedbackDialog({ onClose }: { onClose: () => void }) {
         <div className="flex items-start justify-between">
           <div>
             <p className="eyebrow">Student feedback</p>
-            <h2 id="fb-title" className="text-3xl font-extrabold">Tell us <i className="">anything.</i></h2>
+            <h2 id="fb-title" className="text-3xl font-semibold">Tell us <i className="">anything.</i></h2>
           </div>
           <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-md hover:bg-soft" aria-label="Close"><X /></button>
         </div>

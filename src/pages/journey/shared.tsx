@@ -63,7 +63,7 @@ export function SectionTitle({ children, action }: { children: React.ReactNode; 
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-2xl font-extrabold tracking-[-.02em]">{children}</h2>
+        <h2 className="text-2xl font-semibold tracking-[-.045em]">{children}</h2>
       </div>
       {action}
     </div>

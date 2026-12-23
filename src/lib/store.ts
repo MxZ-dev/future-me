@@ -73,7 +73,7 @@ export const CURRENCY_OF: Record<CountryCode, Currency> = { IN: 'INR', US: 'USD'
 const empty = (): State => {
   const country = guessCountry()
   return {
-    settings: { country, currency: CURRENCY_OF[country], sound: false, mood: 'calm' },
+    settings: { country, currency: CURRENCY_OF[country], sound: true, mood: 'calm' },
     attempts: [], saved: [], missions: [], roadmaps: [], goals: [], reflections: [], events: [], ai: [],
   }
 }

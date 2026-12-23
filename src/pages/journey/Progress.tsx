@@ -32,7 +32,7 @@ export default function Progress() {
       <div className="space-y-12 px-5 py-8 lg:px-0 lg:py-10">
         <header>
           <p className="eyebrow">Progress</p>
-          <h1 className="mt-2 text-5xl font-extrabold leading-[.95] sm:text-6xl">How far you’ve <em className="">wandered.</em></h1>
+          <h1 className="mt-2 display text-5xl sm:text-7xl">How far you’ve <span className="hl">wandered.</span></h1>
           <div className="mt-4"><AskButton prompt="Help me understand my progress so far." topic="progress">Help me understand my progress</AskButton></div>
         </header>
 
@@ -50,7 +50,7 @@ export default function Progress() {
                     <motion.li key={s.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
                       <div className="flex items-center justify-between gap-3">
                         <Link to={`/careers/${c!.slug}`} className="font-bold hover:underline">{c!.name}</Link>
-                        <span className="font-mono text-sm tabular">{f != null ? `${f}% fit` : latest ? 'not in top matches' : 'take Discover for fit %'}</span>
+                        <span className="text-base font-semibold tabular">{f != null ? `${f}% fit` : latest ? 'not in top matches' : 'take Discover for fit %'}</span>
                       </div>
                       <Meter value={f ?? 8} label={`${c!.name} fit`} className="mt-1.5 h-3" color={f != null ? 'var(--primary)' : 'var(--line)'} />
                     </motion.li>

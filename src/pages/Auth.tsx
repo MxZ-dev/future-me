@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowLeft, Check, KeyRound, Loader2, Mail, ShieldCheck, Sparkles } from 'lucide-react'
+import Sky from '../components/Sky'
 import { Page, cx, toast } from '../components/ui'
 import { actions, useAuth, useStore, type AgeBand } from '../lib/store'
 
@@ -94,8 +95,9 @@ export default function Auth({ mode }: { mode: Mode }) {
   const [small, big] = TITLES[mode]
   return (
     <Page title={mode === 'signup' ? 'Create an account' : mode === 'signin' ? 'Sign in' : mode === 'reset' ? 'Reset password' : 'New password'} description="Sign in to save your Future Me journey across devices.">
-      <section className="mx-auto grid max-w-6xl items-start gap-10 px-5 py-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:py-20">
-        <div className="dark-band relative overflow-hidden rounded-lg p-g3 sm:p-g5 lg:sticky lg:top-24">
+      <Sky className="mx-2 -mt-[68px] min-h-[calc(100svh-16px)] rounded-[32px] pt-[68px]" bank="h-[90px] sm:h-[150px]" sunClass="hidden left-[6%] bottom-[24%] xl:grid">
+      <div className="relative z-[3] mx-auto grid max-w-6xl items-start gap-10 px-5 pb-[150px] pt-10 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pb-[200px] lg:pt-16">
+        <div className="relative overflow-hidden rounded-lg p-g3 sm:p-g5 lg:sticky lg:top-24">
           <div className="relative">
           <h1 className="display text-5xl sm:text-7xl">{small} <span className="hl">{big}</span></h1>
           <ul className="mt-8 space-y-3 text-ink/85">
@@ -107,11 +109,11 @@ export default function Auth({ mode }: { mode: Mode }) {
           </div>
         </div>
 
-        <motion.div layout className="card p-6 sm:p-8">
+        <motion.div layout className="day rounded-[28px] bg-bg p-6 shadow-[0_30px_60px_-30px_rgb(6_19_31/.5)] sm:p-8">
           {sent ? (
             <div role="status" className="py-4">
               <span className="grid h-14 w-14 place-items-center rounded-md bg-tint"><Mail size={26} aria-hidden /></span>
-              <h2 className="mt-5 text-3xl font-extrabold">Check your inbox</h2>
+              <h2 className="mt-5 text-3xl font-semibold">Check your inbox</h2>
               <p className="mt-2 text-muted">
                 {sent === 'confirm' && 'We sent a link to confirm your email. Open it on this device and your journey will sync.'}
                 {sent === 'magic' && 'We sent a sign-in link. Open it on this device to sign in.'}
@@ -191,7 +193,8 @@ export default function Auth({ mode }: { mode: Mode }) {
             </form>
           )}
         </motion.div>
-      </section>
+      </div>
+      </Sky>
     </Page>
   )
 }

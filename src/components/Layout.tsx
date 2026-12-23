@@ -9,20 +9,18 @@ import CountryPicker from './CountryPicker'
 import FeedbackButton from './Feedback'
 import { Toaster, cx } from './ui'
 import Companion from './Companion'
-import { CATEGORIES } from '../data/categories'
-import { lineVars } from '../lib/lines'
+import { Wordmark } from './fx'
+import { fx, cueJustPlayed } from '../lib/sound'
 
 const CommandPalette = lazy(() => import('./CommandPalette'))
 
-/** One line that splits into three: the site in one mark. */
+/** You, and the you that is still forming. */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
-      <rect width="40" height="40" rx="6" fill="#ffce00" />
-      <g fill="none" stroke="#101216" strokeWidth="4.5" strokeLinejoin="round">
-        <path d="M10 20H34" /><path d="M14 20l8.5-9.5H34" /><path d="M14 20l8.5 9.5H34" />
-      </g>
-      <circle cx="11" cy="20" r="5" fill="#fff" stroke="#101216" strokeWidth="4" />
+      <circle cx="12" cy="20" r="8" fill="currentColor" />
+      <circle cx="27" cy="20" r="10.5" fill="#c6fb3f" stroke="currentColor" strokeWidth="3" />
+      <circle cx="27" cy="20" r="3.6" fill="currentColor" />
     </svg>
   )
 }
@@ -63,25 +61,31 @@ export default function Layout({ children, pathname }: { children: ReactNode; pa
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
   }, [])
+  // Anything you press answers with a soft tap, unless it already made a sound of its own
+  useEffect(() => {
+    const on = (e: MouseEvent) => { if (e.target instanceof Element && e.target.closest('a, button, summary, [role=switch], select')) setTimeout(() => { if (!cueJustPlayed()) fx('tap') }) }
+    addEventListener('click', on, true)
+    return () => removeEventListener('click', on, true)
+  }, [])
   useEffect(() => { if (cmdk || menu) lenis?.stop(); else lenis?.start() }, [cmdk, menu])
 
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="skip-link">Skip to content</a>
       {!mission && (
-        <header className="dark-band sticky top-0 z-40 border-b border-line">
-          <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1440px] items-stretch gap-1 px-4 sm:px-10">
+        <header className="sticky top-2 z-40 mx-auto mt-2 h-[60px] w-[calc(100%-32px)] max-w-[1180px] rounded-full bg-bg shadow-[0_1px_0_rgb(6_19_31/.08),0_14px_34px_-18px_rgb(6_19_31/.45)]">
+          <nav aria-label="Main" className="flex h-full items-stretch gap-1 pl-4 pr-2">
             <Link to="/" className="mr-5 flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label="Future Me home">
               <Logo className="h-9 w-9" />
-              <span className="pt-1 text-xl font-extrabold tracking-[-.02em]">Future Me</span>
+              <span className="text-xl font-semibold tracking-[-.05em]">Future Me</span>
             </Link>
             <ul className="hidden items-stretch lg:flex">
               {LINKS.map((l) => (
                 <li key={l.to} className="flex">
-                  <NavLink to={l.to} className={({ isActive }) => cx('relative flex items-center whitespace-nowrap px-3.5 pt-1 text-[17px] font-semibold transition-colors', isActive ? 'text-ink' : 'text-muted hover:text-ink')}>
+                  <NavLink to={l.to} className={({ isActive }) => cx('relative isolate flex items-center whitespace-nowrap px-3.5 text-base font-semibold transition-colors', isActive ? 'text-ink' : 'text-muted hover:text-ink')}>
                     {({ isActive }) => (<>
                       {l.label}
-                      {isActive && <motion.span layoutId="nav-mark" className="absolute inset-x-2 bottom-0 h-[5px] bg-accent" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />}
+                      {isActive && <motion.span layoutId="nav-mark" className="absolute inset-x-0.5 inset-y-2.5 -z-10 rounded-full bg-soft" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />}
                     </>)}
                   </NavLink>
                 </li>
@@ -89,12 +93,12 @@ export default function Layout({ children, pathname }: { children: ReactNode; pa
             </ul>
             <div className="ml-auto flex items-center gap-1">
               <button onClick={() => setCmdk(true)} className="hidden h-11 items-center gap-2 rounded-md px-3 text-base font-semibold text-muted transition-colors hover:bg-soft hover:text-ink md:flex" aria-label="Search (Control K)">
-                <Search size={19} aria-hidden /> <span className="hidden pt-1 xl:inline">Search</span>
+                <Search size={19} aria-hidden /> <span className="hidden xl:inline">Search</span>
               </button>
               <button onClick={() => setCmdk(true)} className="grid h-11 w-11 place-items-center rounded-md hover:bg-soft md:hidden" aria-label="Search"><Search size={21} /></button>
               <div className="hidden sm:block"><CountryPicker compact /></div>
               <SoundToggle />
-              <Link to="/journey" className="btn btn-sm btn-primary ml-2 hidden whitespace-nowrap md:inline-flex">
+              <Link to="/journey" className="btn btn-primary !min-h-11 !rounded-full ml-1 hidden whitespace-nowrap md:inline-flex">
                 {user && name ? name.split(' ')[0] : 'My Journey'}
               </Link>
               <button className="grid h-11 w-11 place-items-center rounded-md hover:bg-soft lg:hidden" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}>
@@ -118,7 +122,7 @@ export default function Layout({ children, pathname }: { children: ReactNode; pa
           <motion.div className="fixed inset-0 z-50 bg-night/70 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenu(false)}>
             <motion.aside
               role="dialog" aria-modal="true" aria-label="Menu"
-              className="dark-band absolute right-0 top-0 flex h-full w-[min(88vw,360px)] flex-col gap-1 overflow-hidden border-l border-line p-5"
+              className="absolute right-0 top-0 flex h-full w-[min(88vw,360px)] flex-col gap-1 overflow-hidden bg-bg p-5"
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 340, damping: 34 }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -128,7 +132,7 @@ export default function Layout({ children, pathname }: { children: ReactNode; pa
               </div>
               {[{ to: '/', label: 'Home', icon: Home }, ...LINKS, { to: '/journey', label: 'My Journey', icon: MapIcon }, { to: '/about', label: 'About', icon: UserRound }].map((l, i) => (
                 <motion.div key={l.to} className="relative" initial={{ opacity: 0, x: 34 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.04, ease: [0.16, 1, 0.3, 1], duration: 0.5 }}>
-                  <NavLink to={l.to} end={l.to === '/'} className={({ isActive }) => cx('flex items-center gap-3 rounded-md px-4 py-3 text-lg font-extrabold ', isActive ? 'bg-accent text-on-accent' : 'hover:bg-soft')}>
+                  <NavLink to={l.to} end={l.to === '/'} className={({ isActive }) => cx('flex items-center gap-3 rounded-md px-4 py-3 text-lg font-extrabold ', isActive ? 'bg-primary text-on-primary' : 'hover:bg-soft')}>
                     <l.icon size={20} aria-hidden /> {l.label}
                   </NavLink>
                 </motion.div>
@@ -144,13 +148,13 @@ export default function Layout({ children, pathname }: { children: ReactNode; pa
       {!mission && <Footer />}
 
       {!mission && (
-        <nav className="dark-band fixed inset-x-0 bottom-0 z-40 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Quick">
+        <nav className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 rounded-full bg-bg shadow-[0_0_0_1px_rgb(6_19_31/.08),0_16px_34px_-14px_rgb(6_19_31/.5)] lg:hidden" aria-label="Quick">
           <ul className="mx-auto grid max-w-lg grid-cols-5">
             {DOCK.map((l) => (
               <li key={l.to}>
-                <NavLink to={l.to} end={l.to === '/'} className={({ isActive }) => cx('relative flex min-h-[62px] flex-col items-center justify-center gap-1 text-[13px] font-semibold', isActive ? 'text-ink' : 'text-muted')}>
+                <NavLink to={l.to} end={l.to === '/'} className={({ isActive }) => cx('relative isolate flex min-h-[60px] flex-col items-center justify-center gap-1 text-[13px] font-semibold', isActive ? 'text-ink' : 'text-muted')}>
                   {({ isActive }) => (<>
-                    {isActive && <motion.span layoutId="dock-mark" className="absolute inset-x-3 top-0 h-1 bg-accent" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />}
+                    {isActive && <motion.span layoutId="dock-mark" className="absolute inset-x-1 inset-y-1.5 -z-10 rounded-full bg-lime" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />}
                     <l.icon size={21} aria-hidden />
                     {l.label}
                   </>)}
@@ -170,14 +174,13 @@ const DOCK = [{ to: '/', label: 'Home', icon: Home }, { to: '/discover', label: 
 
 function Footer() {
   return (
-    <footer className="dark-band mt-g6">
-      <div className="flex h-3" aria-hidden>{CATEGORIES.map((c) => <span key={c.id} className="ln flex-1 bg-lc" style={lineVars(c.id)} />)}</div>
+    <footer className="mt-g6 overflow-hidden">
       <div className="mx-auto max-w-[1440px] px-5 pb-g3 pt-g5 sm:px-10">
-        <p className="display max-w-3xl text-4xl sm:text-6xl">Explore. Try things. Change your mind.</p>
+        <Wordmark text="Future Me" />
         <div className="mt-g5 grid gap-10 sm:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="sm:col-span-3 lg:col-span-1">
             <p className="max-w-xs text-muted">Your first career choice doesn't have to be your final one.</p>
-            <div className="mt-5"><FeedbackButton dark /></div>
+            <div className="mt-5"><FeedbackButton /></div>
           </div>
           <FooterCol title="Explore" links={[['/discover', 'Discover yourself'], ['/careers', 'Career explorer'], ['/try', 'Try a career'], ['/compare', 'Compare careers'], ['/stories', 'Career journeys']]} />
           <FooterCol title="You" links={[['/journey', 'My Journey'], ['/profile', 'My profile'], ['/journey/roadmap', 'My roadmaps'], ['/signin', 'Sign in']]} />

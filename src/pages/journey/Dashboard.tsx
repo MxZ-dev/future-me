@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowRight, Flame, Target, Telescope, NotebookPen, Compass, Swords, Bookmark, Sparkles, Map, Footprints, Check, CheckCircle2 } from 'lucide-react'
+import Sky from '../../components/Sky'
 import { Page, EmptyState, Meter, cx } from '../../components/ui'
 import { NumberTicker } from '../../components/fx'
 import { AskButton } from '../../components/Companion'
@@ -57,8 +58,9 @@ export default function Dashboard() {
     <Page title="My Journey" description="Your Future Me dashboard: who you’re becoming, where you are, and your next step.">
       <div className="space-y-10 px-5 py-8 lg:px-0 lg:py-10">
         {/* 1. Future self */}
-        <section className="dark-band relative overflow-hidden rounded-lg p-g3 sm:p-g5">
-          <div className="relative grid gap-g4 lg:grid-cols-[1fr_auto] lg:items-end">
+        <section>
+          <Sky className="rounded-[28px] p-g3 pb-[90px] sm:p-g5 sm:pb-[120px]" bank="h-[70px]" sun={false}>
+          <div className="relative z-[3] grid gap-g4 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-ink/80">{greet()}{name ? `, ${name}` : ''}.</p>
             {s.settings.vision ? (
@@ -79,6 +81,7 @@ export default function Dashboard() {
           </div>
           <LevelCard xp={xp} streak={st.count} />
           </div>
+          </Sky>
         </section>
 
         {/* 2. Next step */}
@@ -87,7 +90,7 @@ export default function Dashboard() {
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-md border border-edge bg-accent text-on-accent "><Footprints size={26} aria-hidden /></span>
             <div className="flex-1">
               <p id="next-h" className="eyebrow text-sm">Your next step{step.goal ? ` · ${step.goal}` : ''}</p>
-              <p className="mt-1 text-2xl font-extrabold leading-tight ">{step.title}</p>
+              <p className="mt-1 text-2xl font-semibold leading-tight ">{step.title}</p>
               <p className="mt-1 text-muted">{step.why}</p>
             </div>
             {step.goalId && step.stepId ? (
@@ -125,7 +128,7 @@ export default function Dashboard() {
                   return (
                     <li key={g.id}>
                       <Link to={`/journey/goals#${g.id}`} className="card card-hover flex items-center gap-4 p-4">
-                        <span className="relative grid place-items-center"><Ring value={pct} size={54} label={`${done} of ${g.steps.length} steps`} /><span className="absolute font-mono text-sm font-bold">{done}/{g.steps.length}</span></span>
+                        <span className="relative grid place-items-center"><Ring value={pct} size={54} label={`${done} of ${g.steps.length} steps`} /><span className="absolute text-base font-semibold font-bold">{done}/{g.steps.length}</span></span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-bold">{g.title}</span>
                           <span className="block truncate text-sm text-muted">{next ? `Next: ${next.text}` : 'All steps done'}</span>
@@ -153,10 +156,10 @@ export default function Dashboard() {
               </div>
             </div>
             <ol className="relative mt-5 grid grid-cols-7">
-              <span aria-hidden className="absolute left-[7%] right-[7%] top-[14px] h-2 bg-line" />
+              <span aria-hidden className="absolute left-[7%] right-[7%] top-[17px] h-px bg-line" />
               {days.map((d) => (
                 <li key={d.key} className="relative text-center" title={d.first ? EVENT_LABEL[d.first.kind] : 'Nothing yet'}>
-                  <span className={cx('mx-auto grid h-9 w-9 place-items-center rounded-full border-[4px]', d.list.length ? 'border-ink bg-sign text-night' : 'border-line bg-surface')}>{d.list.length ? <Check size={16} strokeWidth={3.5} aria-hidden /> : null}</span>
+                  <span className={cx('mx-auto grid h-9 w-9 place-items-center rounded-full border', d.list.length ? 'border-accent bg-accent text-on-accent' : 'border-edge bg-surface')}>{d.list.length ? <Check size={16} strokeWidth={3.5} aria-hidden /> : null}</span>
                   <span className="mt-1 block text-sm text-muted">{d.label}</span>
                 </li>
               ))}
@@ -178,12 +181,12 @@ export default function Dashboard() {
             <div className="mt-4"><AskButton prompt="Review my progress — what patterns do you notice?" topic="progress">Help me understand my progress</AskButton></div>
           </div>
           <div className="card p-6">
-            <SectionTitle action={<span className="font-mono text-sm text-muted">{doneMs}/{ms.length}</span>}>Your path so far</SectionTitle>
+            <SectionTitle action={<span className="text-base font-semibold text-muted">{doneMs}/{ms.length}</span>}>Your path so far</SectionTitle>
             <ol className="relative space-y-3 pl-7">
-              <span className="absolute bottom-2 left-[9px] top-2 w-1.5 bg-line" aria-hidden />
+              <span className="absolute bottom-2 left-[11px] top-2 w-px bg-line" aria-hidden />
               {ms.map((m, i) => (
                 <motion.li key={m.label} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }} className="relative">
-                  <span className={cx('absolute -left-7 top-0.5 grid h-6 w-6 place-items-center rounded-full border-[4px]', m.done ? 'border-ink bg-sign text-night' : 'border-line bg-surface')} aria-hidden>{m.done && <Check size={12} strokeWidth={4} />}</span>
+                  <span className={cx('absolute -left-7 top-0.5 grid h-6 w-6 place-items-center rounded-full border', m.done ? 'border-accent bg-accent text-on-accent' : 'border-edge bg-surface')} aria-hidden>{m.done && <Check size={12} strokeWidth={4} />}</span>
                   {m.done ? <span className="font-semibold">{m.label}</span> : <Link to={m.to} className="text-muted hover:text-ink">{m.label}</Link>}
                   <span className="sr-only">{m.done ? ' — done' : ' — not yet'}</span>
                 </motion.li>
@@ -194,8 +197,8 @@ export default function Dashboard() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           {/* 6. Reflection */}
-          <section className="rounded-md bg-sign p-6 text-night [--muted:#101216] [--accent:#101216]" aria-labelledby="ref-h">
-            <h2 id="ref-h" className="text-3xl font-extrabold leading-tight tracking-[-.025em]">{promptOfDay()}</h2>
+          <section className="card p-6" aria-labelledby="ref-h">
+            <h2 id="ref-h" className="text-3xl font-semibold leading-tight tracking-[-.025em]">{promptOfDay()}</h2>
             {lastRef && <p className="mt-4 border-l-4 border-accent pl-3 text-sm text-muted">Last time: “{lastRef.text.slice(0, 140)}{lastRef.text.length > 140 ? '…' : ''}”</p>}
             <div className="mt-5 flex flex-wrap gap-2">
               <Link to="/journey/reflections" className="btn btn-primary btn-sm"><NotebookPen size={16} aria-hidden /> Reflect</Link>
@@ -240,9 +243,9 @@ function LevelCard({ xp, streak }: { xp: number; streak: number }) {
         <p className="text-sm font-bold text-ink/70">Level {lvl + 1}</p>
         <p className="flex items-center gap-1 text-sm font-bold"><motion.span animate={{ scale: [1, 1.18, 1], rotate: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} className="inline-grid"><Flame size={18} className="text-accent" aria-hidden /></motion.span><NumberTicker value={streak} /> day{streak === 1 ? '' : 's'}</p>
       </div>
-      <p className="mt-1 text-xl font-extrabold ">{LEVELS[lvl]}</p>
+      <p className="mt-1 text-xl font-semibold ">{LEVELS[lvl]}</p>
       <div className="mt-g2 h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Experience to next level" aria-valuemin={0} aria-valuemax={per} aria-valuenow={into}>
-        <motion.div className="h-full rounded-full bg-accent" initial={{ width: 0 }} animate={{ width: `${(into / per) * 100}%` }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
+        <motion.div className="h-full rounded-full bg-lc" initial={{ width: 0 }} animate={{ width: `${(into / per) * 100}%` }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
       </div>
       <p className="mt-2 text-sm text-ink/70"><NumberTicker value={xp} /> XP · earned by exploring, trying and reflecting</p>
     </div>

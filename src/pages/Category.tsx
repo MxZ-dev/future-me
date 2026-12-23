@@ -3,10 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Page } from '../components/ui'
-import { SplitReveal } from '../components/fx'
-import FieldObject from '../components/three/FieldObject'
-import LineBadge from '../components/wayfinding/LineBadge'
-import { lineVars } from '../lib/lines'
+import FieldHero from '../components/FieldHero'
+import FieldBadge from '../components/FieldBadge'
 import { categoryById, CATEGORIES } from '../data/categories'
 import { careersInCategory } from '../data/careers'
 import { RIGHT_NOW } from '../data/pathways'
@@ -33,17 +31,10 @@ export default function Category() {
 
   return (
     <Page title={`${cat.name} careers`} description={`${cat.blurb} Explore ${all.length} careers in ${cat.name}, try a mission and see how to get there.`}>
-      <section className="ln flood relative overflow-hidden" style={lineVars(cat.id)}>
-        <div className="mx-auto grid max-w-[1440px] items-center px-5 sm:px-10 lg:grid-cols-[1.3fr_1fr]">
-          <div className="py-g4 lg:py-g5">
-            <Link to="/careers" className="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"><ArrowLeft size={18} aria-hidden /> All fields</Link>
-            <SplitReveal as="h1" text={cat.name} className="display mt-g2 text-5xl sm:text-7xl" />
-            <p className="mt-g3 max-w-xl text-lg">{cat.blurb}</p>
-            <p className="mt-g2 text-lg font-bold">{all.length} careers. Often suits {cat.riasec.split('').slice(0, 2).map((l) => an(RIASEC_INFO[l as Riasec].name.toLowerCase())).join(' or ')}.</p>
-          </div>
-          <FieldObject category={cat.id} className="-mt-g3 h-[300px] lg:mt-0 lg:h-[440px]" />
-        </div>
-      </section>
+      <FieldHero field={cat.id} word={cat.short.split(/[ ,&]/)[0]!} title={cat.name} back={<Link to="/careers" className="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"><ArrowLeft size={18} aria-hidden /> All fields</Link>}>
+        <p className="mt-g3 max-w-xl text-xl leading-snug">{cat.blurb}</p>
+        <p className="mt-g2 pb-g4 text-lg font-semibold">{all.length} careers. Often suits {cat.riasec.split('').slice(0, 2).map((l) => an(RIASEC_INFO[l as Riasec].name.toLowerCase())).join(' or ')}.</p>
+      </FieldHero>
 
       <div className="mx-auto grid max-w-[1440px] gap-g5 px-5 pb-g5 pt-g4 sm:px-10 lg:grid-cols-[1fr_340px]">
         <section aria-labelledby="list">
@@ -61,8 +52,8 @@ export default function Category() {
 
         <aside className="space-y-g3 lg:sticky lg:top-[100px] lg:self-start">
           {missions.length > 0 && (
-            <div className="ln flood rounded-lg p-g3" style={lineVars(cat.id)}>
-              <h2 className="text-2xl font-extrabold leading-tight tracking-[-.02em]">Try it yourself</h2>
+            <div className="flood rounded-lg p-g3">
+              <h2 className="text-2xl font-semibold leading-tight tracking-[-.045em]">Try it yourself</h2>
               <ul className="mt-g1 divide-y divide-line">
                 {missions.map((m) => (
                   <li key={m.id}><Link to={`/try/${m.id}`} className="group flex min-h-16 items-center gap-3 py-2 font-bold leading-snug"><span className="flex-1 group-hover:underline">{m.title}<span className="block font-medium">{m.minutes} min</span></span><ArrowRight size={20} className="arrow-nudge" aria-hidden /></Link></li>
@@ -72,16 +63,16 @@ export default function Category() {
           )}
           {now && (
             <div>
-              <h2 className="text-2xl font-extrabold tracking-[-.02em]">Do it right now</h2>
+              <h2 className="text-2xl font-semibold tracking-[-.045em]">Do it right now</h2>
               <dl className="mt-g1 divide-y divide-line">
                 {([['Today', now.today], ['This week', now.week], ['This month', now.month]] as const).map(([k, v]) => <div key={k} className="py-3"><dt className="font-bold">{k}</dt><dd className="text-muted">{v}</dd></div>)}
               </dl>
             </div>
           )}
           <div>
-            <h2 className="text-2xl font-extrabold tracking-[-.02em]">Change here for</h2>
+            <h2 className="text-2xl font-semibold tracking-[-.045em]">Other fields</h2>
             <div className="mt-g2 flex flex-wrap gap-2">
-              {others.map((o) => <Link key={o.id} to={`/careers/c/${o.id}`} aria-label={o.short} title={o.short} className="rounded transition-transform hover:-translate-y-0.5"><LineBadge category={o.id} className="h-11 w-[3.2rem] text-lg" /></Link>)}
+              {others.map((o) => <Link key={o.id} to={`/careers/c/${o.id}`} aria-label={o.short} title={o.short} className="group rounded-full"><FieldBadge category={o.id} /></Link>)}
             </div>
           </div>
         </aside>

@@ -3,8 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import { SlidersHorizontal, X, Bookmark, GitCompareArrows, Compass } from 'lucide-react'
 import { Page, cx, EmptyState } from '../components/ui'
-import PageHead from '../components/wayfinding/PageHead'
-import FieldLines from '../components/wayfinding/FieldLines'
+import PageHead from '../components/PageHead'
+import FieldIndex from '../components/FieldIndex'
 import Reel from '../components/three/Reel'
 import SearchBox from '../components/SearchBox'
 import CareerCard, { CareerList } from '../components/CareerCard'
@@ -139,7 +139,7 @@ export default function Explorer() {
   return (
     <Page title="Career Explorer — 190+ careers" description="Search and filter 190+ careers by interests, skills, education and work style. See what each job is really like, salaries in your country and how to get there.">
       <PageHead title={`${CAREERS.length} ways to spend a working life`} lead="Search by job, subject or anything you enjoy." aside={<Reel className="hidden h-[360px] lg:block" start={3} />} className="z-10">
-        <div className="light-band mt-g3 max-w-2xl rounded-md bg-transparent"><SearchBox value={f.q} onChange={(q) => update({ q })} /></div>
+        <div className="mt-g3 max-w-2xl rounded-md bg-transparent"><SearchBox value={f.q} onChange={(q) => update({ q })} /></div>
         <div className="mt-g2 flex flex-wrap gap-2">
           {['animals', 'coding', 'helping people', 'art', 'space'].map((t) => <button key={t} onClick={() => update({ q: t })} className="chip">{t}</button>)}
         </div>
@@ -151,9 +151,9 @@ export default function Explorer() {
 
       {browsing && (
         <section className="mx-auto max-w-[1440px] px-5 pt-g5 sm:px-10" aria-labelledby="cats">
-          <h2 id="cats" className="display text-4xl sm:text-5xl">Pick a line</h2>
-          <p className="mb-g3 mt-g1 max-w-xl text-lg text-muted">Every line is a field and every stop is a career.</p>
-          <FieldLines />
+          <h2 id="cats" className="display text-4xl sm:text-5xl">Pick a field</h2>
+          <div className="h-g3" />
+          <FieldIndex />
         </section>
       )}
 
@@ -168,9 +168,9 @@ export default function Explorer() {
           )}
         </AnimatePresence>
         <Results key={`${f.q}|${sort}`} list={list} />
-        <div className="mt-g5 flex flex-col items-start gap-g2 rounded-lg bg-sign p-g4 text-night sm:flex-row sm:items-center">
-          <p className="flex-1 text-lg"><span className="block text-3xl font-extrabold leading-tight tracking-[-.03em]">Not sure where to start?</span> A short set of scenarios can suggest careers that fit how you think.</p>
-          <Link to="/discover" className="btn border-night bg-night text-white">Take the quiz</Link>
+        <div className="mt-g5 flex flex-col items-start gap-g2 border-t border-line pt-g4 sm:flex-row sm:items-center">
+          <p className="flex-1 text-lg"><span className="block text-3xl font-semibold leading-tight tracking-[-.03em]">Not sure where to start?</span> A short set of scenarios can suggest careers that fit how you think.</p>
+          <Link to="/discover" className="btn btn-primary">Take the quiz</Link>
         </div>
       </section>
     </Page>

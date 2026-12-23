@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from './motion'
 
-const COLORS = ['#ffce00', '#ff6468', '#62a6ff', '#57d672', '#bd93ff', '#ff9a3d']
+const COLORS = ['#c6fb3f', '#0f55d6', '#fb6cad', '#ff6d1f', '#8ed2ff']
 
 /** Celebration burst from a point (defaults to screen centre). No library, cleans itself up. */
 export function confetti(origin?: { x: number; y: number }, count = 90) {

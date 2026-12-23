@@ -54,7 +54,7 @@ function Next({ onClick, disabled, label = 'Continue' }: { onClick: () => void; 
 function Head({ title, prompt }: { title: string; prompt: string }) {
   return (
     <header className="mb-5">
-      <h2 className="font-mono text-sm text-accent">{title}</h2>
+      <h2 className="text-base font-semibold text-accent">{title}</h2>
       <p className="mt-2 text-xl font-semibold leading-snug sm:text-2xl">{prompt}</p>
     </header>
   )
@@ -99,7 +99,7 @@ function Inspect({ step, onDone }: { step: Extract<Step, { type: 'inspect' }>; o
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-soft"><Icon size={18} aria-hidden /></span>
               <span>
-                <span className="block font-mono text-sm text-muted">{KIND_LABEL[it.kind]}</span>
+                <span className="block text-base font-semibold text-muted">{KIND_LABEL[it.kind]}</span>
                 <span className="block font-semibold leading-snug">{it.title}</span>
               </span>
               {seen.has(it.id) && !isMarked && <span className="absolute right-3 top-3 text-muted" aria-label="opened"><Search size={14} /></span>}
@@ -115,7 +115,7 @@ function Inspect({ step, onDone }: { step: Extract<Step, { type: 'inspect' }>; o
             key={current.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
             className="mt-4 rounded-md border border-edge bg-surface p-5 " aria-live="polite"
           >
-            <p className="font-mono text-sm text-muted">{KIND_LABEL[current.kind]}</p>
+            <p className="text-base font-semibold text-muted">{KIND_LABEL[current.kind]}</p>
             <h3 className="mt-1 text-lg font-bold">{current.title}</h3>
             <p className="mt-2 whitespace-pre-line leading-relaxed">{current.body}</p>
             <button className={cx('btn btn-sm mt-4', marked.includes(current.id) ? 'btn-accent' : '')} onClick={() => toggle(current.id)}>
@@ -183,15 +183,15 @@ function Choose({ step, onDone }: { step: Extract<Step, { type: 'choose' }>; onD
         <div className="mb-5 flex flex-col items-center gap-1" aria-label="System diagram">
           {step.diagram.map((d, i) => (
             <div key={d} className="flex flex-col items-center">
-              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.12 }} className="rounded-md border border-edge bg-surface px-6 py-2 font-mono text-sm font-semibold">{d}</motion.div>
+              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.12 }} className="rounded-md border border-edge bg-surface px-6 py-2 text-base font-semibold font-semibold">{d}</motion.div>
               {i < step.diagram!.length - 1 && <ArrowDown size={18} className="my-1 text-muted" aria-hidden />}
             </div>
           ))}
         </div>
       )}
       {step.code && (
-        <pre className="mb-5 overflow-x-auto rounded-md border border-edge bg-[#0b0c0f] p-4 font-mono text-[13px] leading-relaxed text-[#e6e8eb]">
-          <div className="mb-2 flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-[#ffce00]" /><span className="h-2.5 w-2.5 rounded-full bg-[#ffce00]" /><span className="h-2.5 w-2.5 rounded-full bg-[#b3bac5]" /></div>
+        <pre className="mb-5 overflow-x-auto rounded-md border border-edge bg-[#0f0f10] p-4 font-mono text-[13px] leading-relaxed text-[#e6e8eb]">
+          <div className="mb-2 flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-[#ff5a1f]" /><span className="h-2.5 w-2.5 rounded-full bg-[#ff5a1f]" /><span className="h-2.5 w-2.5 rounded-full bg-[#b3bac5]" /></div>
           {step.code.map((l, i) => <div key={i}><span className="mr-3 select-none text-[#8a84b8]">{String(i + 1).padStart(2, ' ')}</span>{l}</div>)}
         </pre>
       )}
@@ -262,7 +262,7 @@ function Rank({ step, onDone }: { step: Extract<Step, { type: 'rank' }>; onDone:
               <button {...bind(i)} disabled={done} className="grid h-11 w-9 shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted active:cursor-grabbing" aria-label={`Drag ${it.label}`}>
                 <GripVertical size={18} aria-hidden />
               </button>
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink font-mono text-sm font-bold text-bg tabular">{pos + 1}</span>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-base font-semibold font-bold text-bg tabular">{pos + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-1 font-semibold">{it.label}</span>
                 {it.detail && <span className="line-clamp-1 text-sm text-muted">{it.detail}</span>}
@@ -426,7 +426,7 @@ function Allocate({ step, onDone }: { step: Extract<Step, { type: 'allocate' }>;
   return (
     <div>
       <Head title={step.title} prompt={step.prompt} />
-      <p className="mb-4 font-mono text-sm" aria-live="polite">Left to spend: <b className={cx('tabular text-lg', left === 0 ? 'text-primary' : 'text-accent')}>{left}</b> {step.unit}</p>
+      <p className="mb-4 text-base font-semibold" aria-live="polite">Left to spend: <b className={cx('tabular text-lg', left === 0 ? 'text-primary' : 'text-accent')}>{left}</b> {step.unit}</p>
       <div className="space-y-4">
         {step.items.map((it) => (
           <label key={it.id} className="block">
@@ -476,7 +476,7 @@ function Write({ step, onDone }: { step: Extract<Step, { type: 'write' }>; onDon
       <label className="sr-only" htmlFor="mission-write">{step.prompt}</label>
       <textarea id="mission-write" className="field min-h-32" value={text} maxLength={400} disabled={shown}
         onChange={(e) => setText(e.target.value)} placeholder={step.placeholder} />
-      <p className="mt-1 text-right font-mono text-sm text-muted tabular">{text.length}/400</p>
+      <p className="mt-1 text-right text-base font-semibold text-muted tabular">{text.length}/400</p>
       <AnimatePresence>
         {shown && (
           <Feedback tone={missing.length === 0 ? 'good' : 'think'}>
@@ -550,7 +550,7 @@ function Eliminate({ step, onDone }: { step: Extract<Step, { type: 'eliminate' }
       <Head title={step.title} prompt={step.prompt} />
       <div className="grid gap-5 md:grid-cols-[1fr_1.2fr]">
         <div>
-          <p className="mb-2 font-mono text-sm text-muted">Possible causes</p>
+          <p className="mb-2 text-base font-semibold text-muted">Possible causes</p>
           <ul className="space-y-2">
             {step.suspects.map((s) => {
               const ruled = out.has(s.id)
@@ -572,7 +572,7 @@ function Eliminate({ step, onDone }: { step: Extract<Step, { type: 'eliminate' }
           <p className="mt-2 text-sm text-muted">Open clues to rule causes out. Pick the cause when you&apos;re ready.</p>
         </div>
         <div>
-          <p className="mb-2 font-mono text-sm text-muted">Clues</p>
+          <p className="mb-2 text-base font-semibold text-muted">Clues</p>
           <div className="flex flex-wrap gap-2">
             {step.clues.map((c) => {
               const Icon = KIND_ICON[c.kind]
@@ -587,8 +587,8 @@ function Eliminate({ step, onDone }: { step: Extract<Step, { type: 'eliminate' }
           <AnimatePresence mode="wait">
             {current && (
               <motion.pre key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="mt-3 whitespace-pre-wrap rounded-md border border-edge bg-[#0b0c0f] p-4 font-mono text-[13px] leading-relaxed text-[#e6e8eb]" aria-live="polite">
-                <span className="text-[#ffce00]">$ {current.title.toLowerCase()}</span>{'\n'}{current.body}
+                className="mt-3 whitespace-pre-wrap rounded-md border border-edge bg-[#0f0f10] p-4 font-mono text-[13px] leading-relaxed text-[#e6e8eb]" aria-live="polite">
+                <span className="text-[#ff5a1f]">$ {current.title.toLowerCase()}</span>{'\n'}{current.body}
               </motion.pre>
             )}
           </AnimatePresence>

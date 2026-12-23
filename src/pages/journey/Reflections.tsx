@@ -49,7 +49,7 @@ export default function Reflections() {
               <AnimatePresence initial={false}>
                 {list.map((r) => (
                   <motion.li key={r.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className="card relative p-5">
-                    <p className="font-mono text-sm text-muted">{fmt(r.createdAt)}</p>
+                    <p className="text-base font-semibold text-muted">{fmt(r.createdAt)}</p>
                     <p className="mt-2 text-muted">{r.prompt}</p>
                     <p className="mt-3 whitespace-pre-line">{r.text}</p>
                     <button type="button" aria-label="Delete reflection" onClick={() => { if (confirm('Delete this reflection?')) actions.remove('reflections', r.id) }} className="absolute right-3 top-3 rounded-md p-1.5 text-muted hover:bg-soft hover:text-ink"><Trash2 size={15} aria-hidden /></button>

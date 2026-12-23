@@ -67,7 +67,7 @@ export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIc
   return (
     <div className="flex flex-col items-start gap-3 rounded-md bg-soft p-g4">
       <Icon size={30} aria-hidden />
-      <h2 className="text-2xl font-extrabold leading-tight">{title}</h2>
+      <h2 className="text-2xl font-semibold leading-tight">{title}</h2>
       <p className="max-w-xl text-muted">{body}</p>
       {action}
     </div>
@@ -103,8 +103,8 @@ export function Toaster() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-8" role="status" aria-live="polite">
       {list.map((t) => (
-        <motion.div key={t.id} initial={{ opacity: 0, y: 21, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 26 }} className="dark-band pointer-events-auto flex items-center gap-3 rounded-md px-5 pb-2.5 pt-3 font-semibold">
-          <span className="h-3 w-3 rounded-full bg-accent" aria-hidden />
+        <motion.div key={t.id} initial={{ opacity: 0, y: 21, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 26 }} className="pointer-events-auto flex items-center gap-3 rounded-md px-5 py-3 font-semibold">
+          <span className="h-3 w-3 rounded-full bg-lc" aria-hidden />
           {t.text}
         </motion.div>
       ))}

@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { Compass, HeartHandshake, Mail, ShieldCheck, Shuffle } from 'lucide-react'
 import Instagram from '../components/InstagramIcon'
-import { Page, cx } from '../components/ui'
+import { Page } from '../components/ui'
 import { Reveal } from '../components/fx'
-import PageHead from '../components/wayfinding/PageHead'
+import { toneVars } from '../lib/tones'
+import PageHead from '../components/PageHead'
 import Reel from '../components/three/Reel'
 import FeedbackButton from '../components/Feedback'
 
@@ -25,7 +26,7 @@ export default function About() {
 
       <section className="mx-auto grid max-w-[1440px] gap-3 px-5 pt-g5 sm:px-10 md:grid-cols-2">
         {FOUNDERS.map((f, i) => (
-          <Reveal key={f.name} delay={i * 0.08} className={cx('flex min-h-[280px] flex-col rounded-lg p-g3 sm:p-g4', i ? 'bg-soft' : 'bg-sign text-night')}>
+          <Reveal key={f.name} delay={i * 0.08} className="flex min-h-[320px] flex-col rounded-[32px] p-g3 sm:p-g4" style={toneVars(i ? 'pink' : 'lime')}>
             <h2 className="display text-6xl sm:text-8xl">{f.name}</h2>
             <p className="mt-1 text-lg font-semibold">{f.role}</p>
             <p className="mt-auto max-w-md pt-g3 text-xl leading-snug">{f.line}</p>
@@ -35,13 +36,13 @@ export default function About() {
 
       <section className="mx-auto max-w-[1440px] px-5 py-g6 sm:px-10">
         <h2 className="display text-4xl sm:text-6xl">What we believe</h2>
-        <ul className="mt-g3 grid gap-x-g4 sm:grid-cols-2">
-          {PRINCIPLES.map((p) => <li key={p.title} className="flex gap-g2 border-t border-line py-g3"><p.icon size={30} aria-hidden className="mt-1 shrink-0" /><div><h3 className="text-2xl font-extrabold tracking-[-.02em]">{p.title}</h3><p className="text-muted">{p.body}</p></div></li>)}
+        <ul className="mt-g3 grid gap-2 sm:grid-cols-2">
+          {PRINCIPLES.map((p) => <li key={p.title} className="card flex gap-g2 p-g3"><p.icon size={30} aria-hidden className="mt-1 shrink-0" /><div><h3 className="text-2xl font-semibold tracking-[-.045em]">{p.title}</h3><p className="text-muted">{p.body}</p></div></li>)}
         </ul>
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 sm:px-10" aria-labelledby="contact-h">
-        <div className="dark-band grid gap-8 rounded-lg p-g3 sm:p-g5 md:grid-cols-[1.2fr_1fr]">
+        <div className="card grid gap-8 p-g3 sm:p-g5 md:grid-cols-[1.2fr_1fr]">
           <div>
             <h2 id="contact-h" className="display text-5xl sm:text-7xl">Say hello</h2>
             <p className="mt-3 text-muted">Questions, ideas, a career you want us to add, or a mistake you spotted — we read everything.</p>

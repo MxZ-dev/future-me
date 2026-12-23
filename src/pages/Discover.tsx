@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, Reorder } from 'motion/react'
 import { ArrowLeft, ArrowRight, ChevronUp, ChevronDown, GripVertical, RotateCcw, Heart, Check, Hammer, Lightbulb, Palette, HeartHandshake, Megaphone, ListChecks, CornerDownLeft } from 'lucide-react'
 import { Page, cx, toast } from '../components/ui'
-import PageHead from '../components/wayfinding/PageHead'
+import Sky from '../components/Sky'
+import PageHead from '../components/PageHead'
 import Reel from '../components/three/Reel'
 import { confetti, EASE } from '../components/fx'
 import { COUNTRIES } from '../components/CountryPicker'
@@ -52,15 +53,15 @@ export default function Discover() {
         </div>
         {attempts.some((a) => a.finished) && <p className="mt-g2"><Link to="/profile" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">See your latest profile</Link></p>}
       </PageHead>
-      <section className="bg-sign text-night" aria-label="How the quiz works">
+      <section className="border-y border-line" aria-label="How the quiz works">
         <ul className="mx-auto grid max-w-[1440px] gap-g3 px-5 py-g4 sm:px-10 md:grid-cols-3 md:gap-g4">
-          {[['About 10 minutes', 'It saves as you go, so leave and come back any time.'], ['Different every time', 'Drawn from a big bank, so retakes feel fresh.'], ['Suggestions, not predictions', 'Results point to things worth exploring. You decide.']].map(([t, b]) => <li key={t}><p className="text-2xl font-extrabold tracking-[-.02em]">{t}</p><p>{b}</p></li>)}
+          {[['About 10 minutes', 'It saves as you go, so leave and come back any time.'], ['Different every time', 'Drawn from a big bank, so retakes feel fresh.'], ['Suggestions, not predictions', 'Results point to things worth exploring. You decide.']].map(([t, b]) => <li key={t}><p className="text-2xl font-semibold tracking-[-.045em]">{t}</p><p>{b}</p></li>)}
         </ul>
       </section>
       <section className="mx-auto max-w-[1440px] px-5 pt-g6 sm:px-10" aria-labelledby="types-h">
         <h2 id="types-h" className="display text-4xl sm:text-6xl">Six types. You’re a mix.</h2>
         <ul className="mt-g3 grid gap-x-g4 sm:grid-cols-2 lg:grid-cols-3">
-          {TYPES.map((t) => <li key={t.l} className="group flex gap-g2 border-t border-line py-g3"><t.icon size={34} strokeWidth={2.2} aria-hidden className="mt-1 shrink-0 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-125" /><div><h3 className="text-2xl font-extrabold tracking-[-.02em]">{RIASEC_INFO[t.l].name}</h3><p className="text-muted">{RIASEC_INFO[t.l].blurb}</p></div></li>)}
+          {TYPES.map((t) => <li key={t.l} className="group flex gap-g2 border-t border-line py-g3"><t.icon size={34} strokeWidth={2.2} aria-hidden className="mt-1 shrink-0 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-125" /><div><h3 className="text-2xl font-semibold tracking-[-.045em]">{RIASEC_INFO[t.l].name}</h3><p className="text-muted">{RIASEC_INFO[t.l].blurb}</p></div></li>)}
         </ul>
       </section>
     </Page>
@@ -120,20 +121,20 @@ function Runner({ attempt, onDone }: { attempt: QuizAttempt; onDone: (id: string
 
   return (
     <Page title="Discover — in progress">
-      <div className="dark-band sticky top-16 z-20">
-        <div className="mx-auto flex h-16 max-w-4xl items-center gap-g2 px-3 sm:px-5">
+      <Sky className="mx-2 -mt-[68px] min-h-[calc(100svh-16px)] rounded-[32px] pt-[80px]" bank="h-[70px] sm:h-[110px]" sun={false}>
+      <div className="sticky top-[78px] z-20 px-2">
+        <div className="day mx-auto flex h-14 max-w-4xl items-center gap-g2 rounded-full bg-bg px-3 text-ink shadow-[0_12px_26px_-18px_rgb(6_19_31/.6)] sm:px-5">
           <button className="btn btn-sm btn-ghost px-2" disabled={step === 0} onClick={() => go(step - 1)}><ArrowLeft size={18} aria-hidden /> Back</button>
           <div className="relative h-11 flex-1" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step} aria-label="Progress">
-            <span className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 bg-line" />
-            <motion.span className="absolute left-0 top-1/2 h-2 -translate-y-1/2 bg-accent" animate={{ width: `${pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
-            {[0, 25, 50, 75, 100].map((m) => <span key={m} aria-hidden className={cx('absolute top-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[4px] bg-bg transition-colors duration-500', pct >= m ? 'border-accent' : 'border-line')} style={{ left: `${m}%` }} />)}
-            <motion.span aria-hidden className="absolute top-1/2 h-5 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" animate={{ left: `${pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+            <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-line" />
+            <motion.span className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-lc" animate={{ width: `${pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+            <motion.span aria-hidden className="absolute top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_18px_5px_rgb(255_214_70/.7)]" style={{ background: 'radial-gradient(circle at 40% 36%, #fffbe0, #ffe45c 55%, #ffc62b)' }} animate={{ left: `${pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
           </div>
-          <span className="min-w-[3.6rem] pt-1 text-right font-bold tabular">{step + 1} of {total}</span>
+          <span className="min-w-[3.6rem] text-right font-bold tabular">{step + 1} of {total}</span>
         </div>
       </div>
 
-      <div ref={scope} className="mx-auto min-h-[calc(100dvh-8rem)] max-w-4xl px-5 py-g5">
+      <div ref={scope} className="relative z-[3] mx-auto max-w-4xl px-5 pb-[110px] pt-g4 sm:pb-[150px] sm:pt-g5">
         <AnimatePresence mode="wait" custom={dir}>
           <motion.div key={step} custom={dir} initial={{ opacity: 0, x: 90 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -90 * dir }} transition={{ duration: 0.35, ease: EASE }}>
             {isCtx ? (
@@ -144,6 +145,7 @@ function Runner({ attempt, onDone }: { attempt: QuizAttempt; onDone: (id: string
           </motion.div>
         </AnimatePresence>
       </div>
+      </Sky>
     </Page>
   )
 }
@@ -334,7 +336,7 @@ function QuestionStep({ q, value, onAnswer, next, last }: { q: Question; value: 
                 {i === 1 && <span className="grid h-12 w-12 place-items-center self-center justify-self-center rounded-full bg-soft font-bold" aria-hidden>or</span>}
                 <motion.button type="button" role="radio" aria-checked={value === o.id} onClick={() => { onAnswer(o.id) }} data-choice
                   whileTap={{ scale: 0.96 }}
-                  className={cx('min-h-52 rounded-lg p-g3 text-left text-2xl font-extrabold leading-tight tracking-[-.02em] transition-colors sm:p-g4', value === o.id ? 'bg-sign text-night' : 'bg-night text-white hover:bg-[#2b2f37]')}>
+                  className={cx('min-h-52 rounded-lg p-g3 text-left text-2xl font-semibold leading-tight tracking-[-.045em] transition-colors sm:p-g4', value === o.id ? 'bg-sign text-night' : 'bg-soft text-ink hover:bg-line')}>
                   {o.label}
                 </motion.button>
               </div>
@@ -384,7 +386,7 @@ function RankQ({ q, value, onAnswer, next, label }: { q: Extract<Question, { typ
           const o = q.options.find((x) => x.id === id)!
           return (
             <Reorder.Item key={id} value={id} className="flex cursor-grab items-center gap-3 rounded-md border border-edge bg-surface p-3 active:cursor-grabbing active:border-ink active:bg-soft">
-              <motion.span layout className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-edge bg-primary font-extrabold text-on-primary">{i + 1}</motion.span>
+              <motion.span layout className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-edge bg-primary font-semibold text-on-primary">{i + 1}</motion.span>
               <GripVertical size={18} aria-hidden className="shrink-0 text-muted" />
               <span className="flex-1 font-semibold">{o.label}</span>
               <span className="flex gap-1">

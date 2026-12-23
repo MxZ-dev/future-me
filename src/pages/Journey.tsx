@@ -26,7 +26,7 @@ const NAV = [
 export default function Journey() {
   return (
     <div className="mx-auto max-w-[1440px] lg:grid lg:grid-cols-[200px_1fr] lg:gap-g4 lg:px-10">
-      <nav aria-label="My Journey" className="sticky top-16 z-20 border-b border-line bg-bg lg:top-24 lg:mt-10 lg:h-fit lg:border-0">
+      <nav aria-label="My Journey" className="sticky top-[76px] z-20 mx-2 overflow-clip rounded-full bg-bg shadow-[0_10px_24px_-18px_rgb(6_19_31/.5)] mt-2 lg:top-24 lg:mx-0 lg:mt-10 lg:h-fit lg:rounded-none lg:shadow-none">
         <ul className="flex gap-1 overflow-x-auto px-3 py-1.5 [scrollbar-width:none] lg:flex-col lg:p-0">
           {NAV.map((n) => (
             <li key={n.to} className="shrink-0">

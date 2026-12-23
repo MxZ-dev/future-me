@@ -12,7 +12,7 @@ export default function AI() {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Companion</p>
-            <h1 className="mt-2 text-5xl font-extrabold leading-[.95] ">Think it through <em className="">together.</em></h1>
+            <h1 className="mt-2 display text-5xl sm:text-7xl">Think it through <span className="hl">together.</span></h1>
             <p className="mt-3 max-w-xl text-muted">Vision → plan → action → reflection → progress. It suggests; you decide. It knows only what you’ve saved in Future Me.</p>
           </div>
           {chat.list.length > 0 && <button className="btn btn-ghost btn-sm" onClick={() => { if (confirm('Clear this conversation?')) getState().ai.forEach((m) => actions.remove('ai', m.id)) }}><Trash2 size={16} aria-hidden /> Clear chat</button>}

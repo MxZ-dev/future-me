@@ -87,7 +87,7 @@ export default function Companion() {
       <AnimatePresence>
         {open && (
           <>
-            <motion.div className="fixed inset-0 z-50 bg-ink/20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} aria-hidden />
+            <motion.div className="fixed inset-0 z-50 bg-night/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} aria-hidden />
             <motion.aside role="dialog" aria-modal="true" aria-label="Future Me companion"
               initial={{ x: '105%' }} animate={{ x: 0 }} exit={{ x: '105%' }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}
               className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-line ">

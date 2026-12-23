@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useLocation, type Location } from 'react-router-dom'
-import { CATEGORIES } from '../../data/categories'
-import { lineOf } from '../../lib/lines'
 import { prefersReducedMotion } from './motion'
+import { fx } from '../../lib/sound'
 
 type Phase = 'idle' | 'cover' | 'reveal'
-const N = 5, STEP = 22
+const COVER = 480, REVEAL = 580
+const NAMES: Record<string, string> = { '': 'Future Me', discover: 'Discover', careers: 'Careers', try: 'Try it', compare: 'Compare', stories: 'Stories', journey: 'Journey', profile: 'You', about: 'About' }
 
 /** Holds the old page until the wipe covers it, then swaps. Query-string changes pass straight through. */
 export function useWipe(): { location: Location; phase: Phase } {
@@ -16,22 +16,19 @@ export function useWipe(): { location: Location; phase: Phase } {
   const pass = live.pathname === shown.pathname || inJourney || prefersReducedMotion()
   useEffect(() => {
     if (pass) { setShown(live); return }
-    setPhase('cover')
-    const t = setTimeout(() => { setShown(live); setPhase('reveal') }, 250 + N * STEP)
+    setPhase('cover'); fx('whoosh')
+    const t = setTimeout(() => { setShown(live); setPhase('reveal') }, COVER)
     return () => clearTimeout(t)
   }, [live, pass])
   useEffect(() => {
     if (phase !== 'reveal') return
-    const t = setTimeout(() => setPhase('idle'), 400 + N * STEP)
+    const t = setTimeout(() => setPhase('idle'), REVEAL)
     return () => clearTimeout(t)
   }, [phase])
   return { location: pass ? live : shown, phase }
 }
 
-export default function Wipe({ phase, seed }: { phase: Phase; seed: number }) {
-  return (
-    <div className="wipe pointer-events-none fixed inset-0 z-[90] overflow-hidden" data-phase={phase} aria-hidden>
-      {Array.from({ length: N }, (_, i) => <span key={i} style={{ top: `${i * 20}%`, background: lineOf(CATEGORIES[(seed + i * 3) % CATEGORIES.length]!.id).bright, transitionDelay: `${i * STEP}ms` }} />)}
-    </div>
-  )
+export default function Wipe({ phase }: { phase: Phase }) {
+  const { pathname } = useLocation()
+  return <div className="wipe pointer-events-none fixed inset-0 z-[90]" data-phase={phase} aria-hidden>{phase !== 'idle' && <span>{NAMES[pathname.split('/')[1] ?? ''] ?? 'Future Me'}</span>}</div>
 }

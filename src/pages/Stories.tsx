@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, X } from 'lucide-react'
-import { Page } from '../components/ui'
-import PageHead from '../components/wayfinding/PageHead'
+import { Page, cx } from '../components/ui'
+import Reel from '../components/three/Reel'
+import FieldObject from '../components/three/FieldObject'
+import PageHead from '../components/PageHead'
 import { careerBySlug } from '../data/careers'
-import { lineVars } from '../lib/lines'
 import { actions } from '../lib/store'
 
 type Step = { at: string; text: string; turn?: boolean }
@@ -89,45 +90,33 @@ const STORIES: Story[] = [
 
 const catOf = (s: Story) => careerBySlug(s.slug)?.category ?? 'media'
 
-/** The person's path as a route: it changes track at every turn. */
-function Route({ s, big }: { s: Story; big?: boolean }) {
-  const n = s.steps.length, W = 300, gap = (W - 28) / (n - 1), rise = 26, turns = s.steps.filter((x) => x.turn).length
-  let level = turns
-  const pts = s.steps.map((st, i) => { if (st.turn) level--; return { x: 14 + i * gap, y: 14 + level * rise, turn: !!st.turn } })
-  const d = pts.map((p, i) => { const q = pts[i - 1]; return !q ? `M${p.x},${p.y}` : p.y === q.y ? `H${p.x}` : `H${p.x - rise - 6} L${p.x - 6},${p.y} H${p.x}` }).join(' ')
-  return (
-    <svg viewBox={`0 0 ${W} ${28 + turns * rise}`} className="w-full overflow-visible" aria-hidden>
-      <motion.path d={d} fill="none" stroke="currentColor" strokeWidth={big ? 7 : 8} strokeLinejoin="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }} />
-      {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={i === n - 1 ? 11 : 7.5} fill={i === n - 1 ? 'var(--color-sign)' : 'var(--lc)'} stroke="currentColor" strokeWidth={4} />)}
-    </svg>
-  )
-}
-
 export default function Stories() {
   const [open, setOpen] = useState<Story | null>(null)
+  const [at, setAt] = useState(STORIES[0]!)
   const show = (s: Story) => { setOpen(s); actions.log('story', s.id) }
 
   return (
     <Page title="Career journeys" description="Illustrative career journeys based on common real paths, showing how careers twist, turn and combine.">
-      <PageHead title="Nobody’s path is a straight *line.*" aside={<Wander />}>
+      <PageHead title="Nobody’s path is a straight *line.*" aside={<Reel className="hidden h-[460px] lg:block" start={2} />}>
         <p role="note" className="mt-g3 max-w-xl text-lg text-muted"><strong className="text-ink">Illustrative journeys based on common real paths.</strong> These people are made up, but each route, exam and turn is a real way people get into these careers.</p>
       </PageHead>
 
-      <section className="mx-auto max-w-[1440px] px-5 py-g5 sm:px-10" aria-label="Journeys">
-        <ul className="grid gap-3 md:grid-cols-2">
+      <section className="mx-auto grid max-w-[1440px] gap-g5 px-5 py-g5 sm:px-10 lg:grid-cols-[1.4fr_1fr]" aria-label="Journeys">
+        <ul className="field-index">
           {STORIES.map((s) => {
             const n = s.steps.filter((x) => x.turn).length
             return (
               <li key={s.id}>
-                <button onClick={() => show(s)} style={lineVars(catOf(s))} className="ln flood group flex h-full min-h-[290px] w-full flex-col rounded-lg p-g3 text-left sm:p-g4" aria-haspopup="dialog">
-                  <span className="text-3xl font-extrabold leading-[1.05] tracking-[-.03em] sm:text-4xl">{s.name}<span className="block text-xl font-semibold leading-snug tracking-normal">{s.now}</span></span>
-                  <span className="mt-auto block pt-g3"><Route s={s} /></span>
-                  <span className="mt-g2 flex items-center gap-2 font-semibold">{s.country}, {n} {n === 1 ? 'turn' : 'turns'} <ArrowRight size={20} className="arrow-nudge ml-auto" aria-hidden /></span>
+                <button onClick={() => show(s)} onPointerEnter={() => setAt(s)} onFocus={() => setAt(s)} className={cx('group flex w-full items-center gap-g3 border-b border-line py-g3 text-left', at.id === s.id && 'is-on')} aria-haspopup="dialog">
+                  <span className="min-w-0 flex-1"><span className="kinetic block text-4xl leading-none sm:text-6xl">{s.name}</span><span className="mt-2 block text-lg text-muted">{s.now}</span></span>
+                  <span className="hidden text-right text-muted sm:block">{s.country}<br />{n} {n === 1 ? 'turn' : 'turns'}</span>
+                  <ArrowRight size={26} className="arrow-nudge shrink-0 text-accent" aria-hidden />
                 </button>
               </li>
             )
           })}
         </ul>
+        <div className="hidden lg:block"><FieldObject field={catOf(at)} className="sticky top-24 h-[min(620px,75vh)]" /></div>
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 sm:px-10">
@@ -145,20 +134,6 @@ export default function Stories() {
   )
 }
 
-/** Headline picture: a line that keeps changing its mind, with a train on it. */
-function Wander() {
-  const d = 'M0,300 H90 L170,220 H250 L330,300 H380 L500,180 V120 L440,60 H300 L240,120 V150 L310,220 H420 L560,80 H640'
-  return (
-    <div className="relative hidden lg:block" aria-hidden>
-      <svg viewBox="0 0 640 340" className="w-full overflow-visible">
-        <motion.path d={d} fill="none" stroke="var(--color-sign)" strokeWidth={14} strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.4, ease: [0.4, 0, 0.1, 1] }} />
-        {[[0, 300], [210, 220], [500, 150], [370, 60], [240, 135], [365, 220], [640, 80]].map(([x, y], i) => <motion.circle key={i} cx={x} cy={y} r={13} fill="#101216" stroke="#fff" strokeWidth={7} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.4 + i * 0.28, type: 'spring', stiffness: 400, damping: 18 }} />)}
-        <rect x={-20} y={-6} width={40} height={12} rx={6} fill="#fff" className="train" style={{ offsetPath: `path("${d}")`, animationDuration: '9s', animationDelay: '2.4s' }} />
-      </svg>
-    </div>
-  )
-}
-
 function StoryDialog({ s, onClose }: { s: Story; onClose: () => void }) {
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
@@ -168,27 +143,26 @@ function StoryDialog({ s, onClose }: { s: Story; onClose: () => void }) {
   }, [onClose])
   return (
     <motion.div className="fixed inset-0 z-[70] grid place-items-center bg-night/70 p-3 sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div role="dialog" aria-modal="true" aria-labelledby={`st-${s.id}`} onClick={(e) => e.stopPropagation()} style={lineVars(catOf(s))}
+      <motion.div role="dialog" aria-modal="true" aria-labelledby={`st-${s.id}`} onClick={(e) => e.stopPropagation()}
         initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="ln relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-lg bg-surface" data-lenis-prevent>
-        <div className="flood p-g3 pr-16 sm:p-g4 sm:pr-16">
+        className="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-lg bg-surface" data-lenis-prevent>
+        <div className="border-b border-line p-g3 pr-16 sm:p-g4 sm:pr-16">
           <button autoFocus onClick={onClose} className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-md hover:bg-soft" aria-label="Close"><X /></button>
-          <h2 id={`st-${s.id}`} className="text-4xl font-extrabold leading-none tracking-[-.03em]">{s.name}</h2>
+          <h2 id={`st-${s.id}`} className="text-4xl font-semibold leading-none tracking-[-.03em]">{s.name}</h2>
           <p className="mt-1 text-lg font-semibold">{s.now}, {s.country}</p>
-          <div className="mt-g3 max-w-md"><Route s={s} big /></div>
         </div>
         <div className="p-g3 sm:p-g4">
           <ol className="relative">
-            <span aria-hidden className="absolute bottom-4 left-[7px] top-2 w-2 bg-lc" />
+            <span aria-hidden className="absolute bottom-4 left-[10px] top-2 w-px bg-edge" />
             {s.steps.map((st, i) => (
               <motion.li key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.07 }} className="relative pb-g2 pl-11">
-                <span className="absolute left-0 top-1 h-[22px] w-[22px] rounded-full border-[5px] border-lc" style={{ background: st.turn ? 'var(--color-sign)' : 'var(--bg)' }} aria-hidden />
-                <p className="font-extrabold">{st.at}{st.turn && <span className="ml-2 rounded bg-sign px-1.5 pb-px pt-1 text-sm text-night">Changed track</span>}</p>
+                <span className="absolute left-0 top-1 h-[22px] w-[22px] scale-[.6] rounded-full" style={{ background: st.turn ? 'var(--accent)' : 'var(--ink)' }} aria-hidden />
+                <p className="font-semibold">{st.at}{st.turn && <span className="ml-2 text-accent">Changed track</span>}</p>
                 <p>{st.text}</p>
               </motion.li>
             ))}
           </ol>
-          <p className="mt-g1 text-2xl font-extrabold leading-snug tracking-[-.02em]">{s.lesson}</p>
+          <p className="mt-g1 text-2xl font-semibold leading-snug tracking-[-.045em]">{s.lesson}</p>
           <div className="mt-g3 flex flex-wrap items-center gap-2">
             <Link to={`/careers/${s.slug}`} className="btn btn-primary">Explore this career <ArrowRight size={16} aria-hidden /></Link>
             {s.related.map((r) => <Link key={r} to={`/careers/${r}`} className="btn">{careerBySlug(r)?.name ?? r}</Link>)}

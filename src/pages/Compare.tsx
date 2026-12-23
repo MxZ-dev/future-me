@@ -3,9 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { PenLine, Search, Users, Palette, Calculator, Hammer, X, GraduationCap, Building2, Wallet, TrendingUp, Gauge, Plus, Heart, Info } from 'lucide-react'
 import { Page, cx, EmptyState } from '../components/ui'
-import PageHead from '../components/wayfinding/PageHead'
+import PageHead from '../components/PageHead'
 import Reel from '../components/three/Reel'
-import { lineVars } from '../lib/lines'
 import SearchBox from '../components/SearchBox'
 import { DEMAND_LABEL } from '../components/CareerCard'
 import CountryPicker from '../components/CountryPicker'
@@ -49,7 +48,7 @@ export default function Compare() {
       <PageHead className="z-10" title="Side by side. *Not better, different.*" small lead="Pick up to three careers. There’s no winner here, just which one fits the way you like to work." aside={<Reel className="hidden h-[340px] lg:block" start={9} />}>
         {slugs.length < 3 && (
           <div className="mt-g3 max-w-xl">
-            <div className="light-band rounded-md bg-transparent"><SearchBox value={q} onChange={setQ} onPick={add} exclude={slugs} label="Add a career to compare" placeholder={slugs.length ? 'Add another career…' : 'Search a career to compare…'} /></div>
+            <div className="rounded-md bg-transparent"><SearchBox value={q} onChange={setQ} onPick={add} exclude={slugs} label="Add a career to compare" placeholder={slugs.length ? 'Add another career…' : 'Search a career to compare…'} /></div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-muted">{suggestions.length ? 'From your saved:' : 'Quick picks:'}</span>
               {fallback.slice(0, 6).map((c) => <button key={c.slug} type="button" className="chip" onClick={() => add(c.slug)}><Plus size={14} aria-hidden /> {c.name}</button>)}
@@ -68,10 +67,10 @@ export default function Compare() {
                 <div role="columnheader" className="flex items-end gap-2 pb-2"><CountryPicker compact /></div>
                 <AnimatePresence initial={false}>
                   {list.map((c) => (
-                    <motion.div key={c.slug} role="columnheader" layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="ln flood relative rounded-md p-g2 sm:p-g3" style={lineVars(c.category)}>
+                    <motion.div key={c.slug} role="columnheader" layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flood relative rounded-md p-g2 sm:p-g3">
                       <button type="button" onClick={() => remove(c.slug)} aria-label={`Remove ${c.name}`} className="absolute right-1 top-1 grid h-11 w-11 place-items-center rounded-md hover:bg-soft"><X size={16} aria-hidden /></button>
                       <p className="font-semibold">{categoryById(c.category)?.short}</p>
-                      <Link to={`/careers/${c.slug}`} className="mt-1 block pr-6 text-2xl tracking-[-.02em] font-extrabold leading-tight hover:underline">{c.name}</Link>
+                      <Link to={`/careers/${c.slug}`} className="mt-1 block pr-6 text-2xl tracking-[-.045em] font-semibold leading-tight hover:underline">{c.name}</Link>
                     </motion.div>
                   ))}
                 </AnimatePresence>
@@ -82,7 +81,7 @@ export default function Compare() {
                   const fit = fitOf.get(c.slug); const feel = feelOf(c)
                   return (
                     <div key={c.slug} className="text-sm">
-                      {fit != null ? <p className="text-3xl font-extrabold tabular">{fit}%{fitOf.size && fit === Math.max(...list.map((x) => fitOf.get(x.slug) ?? 0)) && list.length > 1 ? <span className="ml-2 inline-block rounded bg-sign px-2 pb-0.5 pt-1 align-middle text-sm font-extrabold text-night">closest fit</span> : null}</p> : <p className="text-muted">{latest ? 'Not in your top matches' : <Link to="/discover" className="font-semibold text-primary underline">Take Discover</Link>}</p>}
+                      {fit != null ? <p className="text-3xl font-semibold tabular">{fit}%{fitOf.size && fit === Math.max(...list.map((x) => fitOf.get(x.slug) ?? 0)) && list.length > 1 ? <span className="ml-2 inline-block rounded bg-sign px-2 py-0.5 align-middle text-sm font-semibold text-night">closest fit</span> : null}</p> : <p className="text-muted">{latest ? 'Not in your top matches' : <Link to="/discover" className="font-semibold text-primary underline">Take Discover</Link>}</p>}
                       {feel && <p className="mt-1 text-muted">Mission felt: <span className="font-semibold text-ink">{{ loved: 'loved it', liked: 'liked it', okay: 'okay', notforme: 'not for me' }[feel]}</span></p>}
                     </div>
                   )
@@ -91,10 +90,10 @@ export default function Compare() {
               {TRAITS.map(([k, label, Icon]) => (
                 <Row key={k} label={label} icon={Icon} cols={cols}>
                   {list.map((c, i) => (
-                    <div key={c.slug} className="ln relative flex max-w-60 items-center justify-between" style={lineVars(c.category)} role="img" aria-label={`${label}: ${c.traits[k]} out of 5`}>
-                      <span className="absolute inset-x-2 h-1.5 bg-line" />
-                      <motion.span className="absolute left-2 h-1.5 bg-lc" initial={{ width: 0 }} whileInView={{ width: `calc((100% - 1rem) * ${(c.traits[k] - 1) / 4})` }} viewport={{ once: true }} transition={{ duration: 0.8, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }} />
-                      {[1, 2, 3, 4, 5].map((n) => <span key={n} className={cx('relative rounded-full bg-bg', n === c.traits[k] ? 'h-7 w-7 border-[7px] border-lc' : n < c.traits[k] ? 'h-4 w-4 border-[4px] border-lc' : 'h-4 w-4 border-[3px] border-line')} />)}
+                    <div key={c.slug} className="relative flex max-w-60 items-center justify-between" role="img" aria-label={`${label}: ${c.traits[k]} out of 5`}>
+                      <span className="absolute inset-x-2 h-[3px] bg-line" />
+                      <motion.span className="absolute left-2 h-[3px] bg-lc" initial={{ width: 0 }} whileInView={{ width: `calc((100% - 1rem) * ${(c.traits[k] - 1) / 4})` }} viewport={{ once: true }} transition={{ duration: 0.8, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }} />
+                      {[1, 2, 3, 4, 5].map((n) => <span key={n} className={cx('relative rounded-full bg-bg', n === c.traits[k] ? 'h-5 w-5 !bg-ink' : n < c.traits[k] ? 'h-2 w-2 !bg-lc' : 'h-2 w-2 !bg-line')} />)}
                     </div>
                   ))}
                 </Row>
@@ -106,13 +105,13 @@ export default function Compare() {
                 {list.map((c) => <div key={c.slug} className="text-sm"><p className="font-semibold">{c.setting}</p><p className="text-muted">{c.style === 'team' ? 'Mostly team' : c.style === 'solo' ? 'Mostly independent' : 'Team + solo'}{c.outdoors ? ' · outdoors' : ''}</p></div>)}
               </Row>
               <Row label="Pay range" icon={Wallet} cols={cols} hint="Starting → experienced, per year, before tax. Estimates.">
-                {list.map((c) => <div key={c.slug}><p className="text-base font-extrabold tabular">{salaryText(c.salary[country][0], country, currency)} – {salaryText(c.salary[country][2], country, currency)}</p><p className="text-sm text-muted">Typical {salaryText(c.salary[country][1], country, currency)}</p></div>)}
+                {list.map((c) => <div key={c.slug}><p className="text-base font-semibold tabular">{salaryText(c.salary[country][0], country, currency)} – {salaryText(c.salary[country][2], country, currency)}</p><p className="text-sm text-muted">Typical {salaryText(c.salary[country][1], country, currency)}</p></div>)}
               </Row>
               <Row label="Job market" icon={TrendingUp} cols={cols}>
                 {list.map((c) => <div key={c.slug}><p className="font-semibold">{DEMAND_LABEL[c.demand]}</p><p className="text-sm text-muted">{PACE[c.demand]}</p></div>)}
               </Row>
               <Row label="Key skills" icon={Gauge} cols={cols}>
-                {list.map((c) => <div key={c.slug} className="flex flex-wrap gap-1">{c.skills.slice(0, 4).map((s) => <span key={s} className="rounded bg-soft px-2 pb-0.5 pt-1 text-sm font-semibold">{s}</span>)}</div>)}
+                {list.map((c) => <div key={c.slug} className="flex flex-wrap gap-1">{c.skills.slice(0, 4).map((s) => <span key={s} className="rounded bg-soft px-2 py-0.5 text-sm font-semibold">{s}</span>)}</div>)}
               </Row>
             </div>
           </div>
