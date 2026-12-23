@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import Optional from './Optional'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
@@ -18,7 +19,7 @@ const deal = () => { const a = CATEGORIES.map((c) => c.id).sort(() => Math.rando
 export default function Flight() {
   const box = useRef<HTMLDivElement>(null), pilot = useRef<Pilot>({ x: 0, y: 0, lock: 0, boost: 0 }), tray = useRef<HTMLUListElement>(null), title = useRef<HTMLHeadingElement>(null)
   const [pairs, setPairs] = useState(deal), [mode, setMode] = useState<'idle' | 'fly' | 'done'>('idle'), [picks, setPicks] = useState<string[]>([])
-  const [near, setNear] = useState(false), [seen, setSeen] = useState(false), [can] = useState(() => !prefersReducedMotion() && canRender())
+  const [near, setNear] = useState(false), [seen, setSeen] = useState(false), [can, setCan] = useState(() => !prefersReducedMotion() && canRender())
   const at = picks.length, pair = pairs[at]
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => { const v = !!e?.isIntersecting; setNear(v); if (v) setSeen(true) }, { rootMargin: '60px' })
@@ -38,7 +39,7 @@ export default function Flight() {
     <section aria-labelledby="fly-h" className="mt-2">
       <Sky className="mx-2 rounded-[32px]" sun={false} bank="h-[70px] sm:h-[120px]">
         <div ref={box} onPointerMove={steer} onPointerDown={steer} onKeyDown={(e) => { if (mode === 'fly' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); go(e.key === 'ArrowLeft' ? 0 : 1) } }} className="relative flex h-[calc(100svh-16px)] max-h-[980px] min-h-[620px] touch-pan-y flex-col">
-          {can && seen && mode !== 'done' && <Suspense fallback={null}><div className="absolute inset-0"><Scene live={near} pairs={scene} names={short} at={at} flying={mode === 'fly'} pilot={pilot} onPass={pass} /></div></Suspense>}
+          {can && seen && mode !== 'done' && <Optional onFail={() => setCan(false)}><Suspense fallback={null}><div className="absolute inset-0"><Scene live={near} pairs={scene} names={short} at={at} flying={mode === 'fly'} pilot={pilot} onPass={pass} /></div></Suspense></Optional>}
           {mode === 'idle' && (
             <div className="relative z-[3] mx-auto flex h-full max-w-4xl flex-col items-center px-5 pb-[170px] pt-[96px] text-center sm:pb-[150px]">
               <h2 id="fly-h" className="display text-[clamp(2.9rem,8vw,7.4rem)]">Fly at what you <span className="hl">like.</span></h2>

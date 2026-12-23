@@ -9,6 +9,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // React and its helpers get their own file, so no page has to wait for the 3D library
+          if (/node_modules\/(react|react-dom|scheduler|use-sync-external-store|react-router|react-router-dom)\//.test(id)) return 'react'
           if (id.includes('node_modules/three') || id.includes('@react-three')) return 'three'
           if (id.includes('node_modules/gsap')) return 'gsap'
           if (id.includes('@supabase')) return 'supabase'

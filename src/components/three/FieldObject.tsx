@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import Optional from '../Optional'
 import { prefersReducedMotion } from '../fx/motion'
 import { cx } from '../ui'
 import type { Steer } from './ObjectScene'
@@ -31,7 +32,7 @@ export default function FieldObject({ field, className, live = true }: { field: 
   return (
     <div ref={ref} aria-hidden className={cx('relative select-none', can && 'cursor-grab active:cursor-grabbing', className)}>
       <img src={`/objects/${field}.webp`} alt="" draggable={false} width={900} height={900} className={cx('absolute inset-0 h-full w-full object-contain', ready ? 'opacity-0' : 'bob')} />
-      {can && seen && <Suspense fallback={null}><div className={cx('absolute inset-0', !ready && 'opacity-0')}><Scene field={field} steer={steer} live={vis} onReady={() => setReady(true)} /></div></Suspense>}
+      {can && seen && <Optional onFail={() => setReady(false)}><Suspense fallback={null}><div className={cx('absolute inset-0', !ready && 'opacity-0')}><Scene field={field} steer={steer} live={vis} onReady={() => setReady(true)} /></div></Suspense></Optional>}
     </div>
   )
 }

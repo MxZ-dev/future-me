@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import Optional from './Optional'
 import { fx } from '../lib/sound'
 import { finePointer, prefersReducedMotion } from './fx/motion'
 import { cx } from './ui'
@@ -43,7 +44,7 @@ export default function Sky({ children, className, bank = 'h-[20%]', sun = true,
     <div ref={ref} onClick={poke} className={cx('sky', className)} data-night={n} style={vars(n)}>
       <div className="sky-night" aria-hidden>{stars.map((s, i) => <span key={i} className="absolute rounded-full bg-white" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, animation: `twinkle ${3 + (i % 4)}s ease-in-out ${s.d}s infinite` }} />)}</div>
       <div className="absolute inset-0 -z-[2] overflow-hidden" aria-hidden>
-        {gl !== 'off' && <Suspense fallback={null}><div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: gl === 'on' ? 1 : 0 }}><CloudShader night={n} onReady={() => setGl('on')} onFail={() => setGl('off')} /></div></Suspense>}
+        {gl !== 'off' && <Optional onFail={() => setGl('off')}><Suspense fallback={null}><div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: gl === 'on' ? 1 : 0 }}><CloudShader night={n} onReady={() => setGl('on')} onFail={() => setGl('off')} /></div></Suspense></Optional>}
         {marks.map((m) => m.n ? <i key={m.id} className="shoot" style={{ left: m.x, top: m.y }} /> : <img key={m.id} src="/sky/puff.webp" alt="" className="puffed" style={{ left: m.x, top: m.y }} />)}
         {gl !== 'on' && PUFFS.map((c, i) => <div key={i} className="absolute left-0" style={{ top: `${c.y}%`, animation: `drift ${c.t}s linear ${(c.o / 100) * c.t}s infinite` }}><img src="/sky/puff.webp" alt="" className="cloud static opacity-95" style={{ width: c.w, transform: `translate(calc(var(--px,0) * ${-90 * c.z}px), calc(var(--py,0) * ${-50 * c.z}px)) scaleX(${i % 2 ? -1 : 1})` }} /></div>)}
       </div>
